@@ -156,10 +156,10 @@ for(const en of [true,false]){
   w.fetch=async (url,opt)=>{sent=[url,JSON.parse(opt.body)];return {ok:false}}
   click('#request button')
   await new Promise(resolve=>setImmediate(resolve))
-  assert.ok(sent[0].startsWith('https://formsubmit.co/ajax/'))
+  assert.equal(sent[0],'/api/contact')
   assert.equal(sent[1].name,'Test & Co')
   assert.equal(brand.value,'Test & Co')
-  w.fetch=async()=>({ok:true,json:async()=>({success:"true"})})
+  w.fetch=async()=>({ok:true,json:async()=>({ok:true})})
   click('#request button')
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(brand.value,'')

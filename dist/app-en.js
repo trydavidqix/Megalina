@@ -219,7 +219,6 @@ player.onkeydown=e=>{
 }
 player.onclose=()=>{video.pause();video.removeAttribute('src');video.load()}
 
-// A mensagem só é aberta no cliente de e-mail após o clique do visitante.
 $$('[data-brief]').forEach(btn=>btn.onclick=()=>{
   toggleMenu(false)
   openDialog(brief)
@@ -242,11 +241,15 @@ form.addEventListener('submit',async e=>{
   const controls=[...form.elements].filter(el=>el!==send)
   controls.forEach(el=>el.disabled=true)
   try{
-    const response=await fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',signal:AbortSignal.timeout(120000),headers:{Accept:'application/json','Content-Type':'application/json'},body})
+    const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body})
     const result=await response.json()
-    if(!response.ok||String(result.success)!=='true'||/activat/i.test(result.message))throw Error()
+    if(!response.ok||!result.ok)throw Error()
+    if(result.browser){
+      fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',keepalive:true,
+        headers:{Accept:'application/json','Content-Type':'application/json'},body}).catch(()=>{})
+    }
     form.reset()
-    statusText.textContent='Message sent. Thank you!'
+    statusText.textContent='Message received. Thank you!'
   }catch{
     statusText.textContent='Could not confirm delivery. Try again or contact me on Instagram.'
   }finally{

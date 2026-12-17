@@ -2,5 +2,13 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "dist"
+  "outputDirectory": "dist",
+  "functions": {
+    "api/contact.js": {
+      "maxDuration": 150
+    }
+  },
+  "regions": [
+    "cdg1"
+  ]
 }
