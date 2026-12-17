@@ -1,0 +1,10 @@
+node_modules/
+.playwright-mcp/
+.env*
+.DS_Store
+.openai/
+*.log
+Thumbs.db
+.env
+.gflow/
+.gflow-cli/
