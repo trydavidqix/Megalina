@@ -3,11 +3,6 @@
   "installCommand": "",
   "buildCommand": "",
   "outputDirectory": "dist",
-  "functions": {
-    "api/contact.js": {
-      "maxDuration": 150
-    }
-  },
   "regions": [
     "cdg1"
   ]

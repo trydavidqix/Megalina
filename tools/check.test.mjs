@@ -159,9 +159,17 @@ for(const en of [true,false]){
   assert.equal(sent[0],'/api/contact')
   assert.equal(sent[1].name,'Test & Co')
   assert.equal(brand.value,'Test & Co')
-  w.fetch=async()=>({ok:true,json:async()=>({ok:true})})
+  const requests=[]
+  w.fetch=async(url,opt)=>{
+    requests.push([url,opt.keepalive])
+    if(requests.length===2)return new Promise(()=>{})
+    return {ok:true,json:async()=>({ok:true})}
+  }
   click('#request button')
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(brand.value,'')
+  assert.equal(requests.length,2)
+  assert.equal(requests[1][1],true)
+  assert.equal($('#request [role=status]').textContent,en?'Message received. Thank you!':'Mensagem recebida. Obrigada!')
  })
 }

@@ -1,19 +1,4 @@
 const {put}=require('@vercel/blob')
-const {waitUntil}=require('@vercel/functions')
-const endpoint='https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75'
-
-async function notify(data,origin){
-  try{
-    const response=await fetch(endpoint,{
-      method:'POST',headers:{Accept:'application/json',Origin:origin,Referer:origin+'/'},
-      body:new URLSearchParams({...data,_subject:'Megalina Fox | UGC',_template:'table',_captcha:'false',_url:origin+'/'}),
-      signal:AbortSignal.timeout(130000)
-    })
-    if(response.status===403){console.warn('Provider declined server request');return 'browser'}
-    const result=await response.json()
-    console.info(String(result.success)==='true'?'Notification accepted':'Notification pending')
-  }catch{console.warn('Notification unconfirmed')}
-}
 module.exports=async function contact(req,res){
   const fail=status=>res.status(status).json({ok:false})
   if(req.method!=='POST')return fail(405)
@@ -34,8 +19,5 @@ module.exports=async function contact(req,res){
     await put('briefs/'+received.replace(/:/g,'-')+'-'+crypto.randomUUID()+'.json',
       JSON.stringify({received,...data}),{access:'private',contentType:'application/json',ttlDays:30})
   }catch(err){console.error('Brief storage failed',err.name);return fail(503)}
-  const task=notify(data,origin)
-  waitUntil(task)
-  const delivery=await Promise.race([task,new Promise(resolve=>setTimeout(resolve,900))])
-  return res.status(201).json({ok:true,browser:delivery==='browser'})
+  return res.status(201).json({ok:true})
 }

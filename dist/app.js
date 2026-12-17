@@ -244,10 +244,11 @@ form.addEventListener('submit',async e=>{
     const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body})
     const result=await response.json()
     if(!response.ok||!result.ok)throw Error()
-    if(result.browser){
+    // The brief is already in the private inbox. Email is best-effort.
+    try{
       fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',keepalive:true,
         headers:{Accept:'application/json','Content-Type':'application/json'},body}).catch(()=>{})
-    }
+    }catch{}
     form.reset()
     statusText.textContent='Mensagem recebida. Obrigada!'
   }catch{
