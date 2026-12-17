@@ -234,14 +234,17 @@ form.addEventListener('input',()=>{if(!send.disabled)statusText.textContent=''})
 form.addEventListener('submit',async e=>{
   e.preventDefault()
   if(send.disabled||!form.reportValidity())return
-  const body=JSON.stringify(Object.fromEntries(new FormData(form)))
+  const data=Object.fromEntries(new FormData(form))
+  const body=JSON.stringify({name:data.marca.trim(),email:data.contato.trim(),service:data.servico,message:data.projeto.trim(),
+    _subject:'Megalina Fox | UGC',_template:'table',_honeypot:data.website,_captcha:'false',_url:location.origin+'/'})
   send.disabled=true
   statusText.textContent='Sending…'
   const controls=[...form.elements].filter(el=>el!==send)
   controls.forEach(el=>el.disabled=true)
   try{
-    const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body})
-    if(!response.ok||!(await response.json()).ok)throw Error()
+    const response=await fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',signal:AbortSignal.timeout(120000),headers:{Accept:'application/json','Content-Type':'application/json'},body})
+    const result=await response.json()
+    if(!response.ok||String(result.success)!=='true'||/activat/i.test(result.message))throw Error()
     form.reset()
     statusText.textContent='Message sent. Thank you!'
   }catch{

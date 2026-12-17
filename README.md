@@ -21,7 +21,7 @@ A prévia local usa `http://127.0.0.1:3000`. Execute os outros comandos em um se
 - Os projetos e seus textos alternativos estão no início de `dist/app.js`. Cada campo `id` corresponde a um MP4 e cada campo `img` a uma capa WebP em `dist/assets/`.
 - Para publicar em outra hospedagem, use o conteúdo de `dist/`. Mantenha os arquivos de licença junto das fontes e bibliotecas.
 
-O formulário usa /api/contact na Vercel e FormSubmit. Configure CONTACT_TO no servidor e ative o endereço antes do primeiro uso. Para testar a API use vercel dev.
+O formulário usa o identificador público do FormSubmit para envio automático por AJAX.
 
 Assinatura em [Signatura Monoline](https://www.dafont.com/signatura-monoline-script.font).
 

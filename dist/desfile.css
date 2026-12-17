@@ -77,3 +77,4 @@ body .socials a{display:grid;place-items:center;width:44px;height:44px}
 body .socials a svg{width:21px;height:21px}
 #request [role=status]{margin:0;font-size:15px}
 #request button:disabled{opacity:.6}
+#request .contact-alt{font-size:14px;text-decoration:underline;text-align:center;padding:6px 0}
