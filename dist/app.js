@@ -10,6 +10,7 @@ const projects = [
   { id:'detalhes', title:'Meu par favorito', type:'moda', format:'Acessórios', img:'joias', desc:'Detalhes de brincos de argola dourados e de um look com blazer.' },
   { id:'diario', title:'Manhã sem pressa', type:'lifestyle', format:'Minivlog', img:'manha', desc:'Um caderno na cama, uma pausa no espelho e a saída para o café.' }
 ]
+const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'Editorial UGC · Moda',desc:'Megalina caminha, sorri e muda de pose em oito tomadas. Vídeo sem som gerado no Google Flow.'}
 const showreel = { id:'showreel', title:'Megalina Fox', format:'Showreel', img:'retrato', desc:'Seleção de fotos de beleza, moda e lifestyle. Megalina apresenta o hidratante, monta o look de blazer, toma café e experimenta um perfume.' }
 const label = {todos:'Todos', beleza:'Beleza', moda:'Moda', lifestyle:'Lifestyle'}
 let lenis
@@ -172,7 +173,7 @@ window.addEventListener('pointerup',endDrag)
 window.addEventListener('pointercancel',endDrag)
 
 // Diálogos
-const player=$('#player'), video=$('video'), brief=$('#brief')
+const player=$('#player'), video=$('#player video'), brief=$('#brief')
 function openDialog(dialog){
   lenis?.stop()
   dialog.showModal()
@@ -192,9 +193,11 @@ function playAt(i){
   current=(i+playlist.length)%playlist.length
   const item=playlist[current]
   $('#playing').textContent=item.title
-  $('#clipCategory').textContent=item.format+' · '+(current+1)+' / '+playlist.length
-  $('#description').textContent=item.desc+' Montagem de fotos com trilha instrumental, sem falas.'
-  video.poster='assets/'+item.img+'.webp'
+  const full=item===runwayFilm
+  player.classList.toggle('runway-film',full)
+  $('#clipCategory').textContent=full?item.format:item.format+' · '+(current+1)+' / '+playlist.length
+  $('#description').textContent=full?item.desc:item.desc+' Montagem de fotos com trilha instrumental, sem falas.'
+  video.poster=full?'assets/desfile/1.jpg':'assets/'+item.img+'.webp'
   video.src='assets/'+item.id+'.mp4'
   video.play().catch(()=>{})
 }
@@ -203,62 +206,52 @@ document.addEventListener('click',e=>{
   if(!opener)return
   if(opener.closest('.track')&&ignoreClick&&e.detail){ignoreClick=false;return}
   const id=opener.dataset.reel
-  playlist=id==='showreel'?[showreel,...projects]:displayed
+  playlist=id===runwayFilm.id?[runwayFilm]:id==='showreel'?[showreel,...projects]:displayed
   openDialog(player)
   playAt(playlist.findIndex(p=>p.id===id))
 })
 $('#earlier').onclick=()=>playAt(current-1)
 $('#later').onclick=()=>playAt(current+1)
 player.onkeydown=e=>{
-  if(e.target===video)return
+  if(e.target===video||playlist.length===1)return
   if(e.key==='ArrowLeft')playAt(current-1)
   if(e.key==='ArrowRight')playAt(current+1)
 }
 player.onclose=()=>{video.pause();video.removeAttribute('src');video.load()}
 
 // A mensagem só é aberta no cliente de e-mail após o clique do visitante.
-const form=$('#request'), ready=$('#ready'), result=$('#ready textarea'), feedback=$('.copy-status')
 $$('[data-brief]').forEach(btn=>btn.onclick=()=>{
   toggleMenu(false)
   openDialog(brief)
   brief.scrollTop=0
 })
-form.addEventListener('submit',e=>{
-  e.preventDefault()
-  const data=Object.fromEntries(new FormData(form))
-  const marca=data.marca.trim()
-  const subject='Parceria com Megalina Fox — '+marca
-  result.value=['Olá, Megalina!', '', 'Proposta de parceria de '+marca, 'Contato: '+data.contato.trim(), 'Serviço: '+data.servico, '', data.projeto.trim()].join('\n')
-  const mailto=$('#request .fox-email').getAttribute('href')
-  $('#compose').href=mailto+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(result.value)
-  form.hidden=true
-  ready.hidden=false
-  feedback.textContent=''
-  brief.scrollTop=0
-  $('#compose').focus({preventScroll:true})
-})
+
+const form=$('#request'), statusText=$('#request [role=status]'), send=$('#request button')
 for(const el of [form.elements.marca,form.elements.projeto]){
   el.addEventListener('input',()=>el.setCustomValidity(!el.value.trim()?'Preencha este campo.':''))
 }
-$('#change').onclick=()=>{
-  ready.hidden=true
-  form.hidden=false
-  form.elements.marca.focus()
-}
-$('#copy').onclick=async()=>{
+form.addEventListener('input',()=>{if(!send.disabled)statusText.textContent=''})
+form.addEventListener('submit',async e=>{
+  e.preventDefault()
+  if(send.disabled||!form.reportValidity())return
+  const body=JSON.stringify(Object.fromEntries(new FormData(form)))
+  send.disabled=true
+  statusText.textContent='Enviando…'
+  const controls=[...form.elements].filter(el=>el!==send)
+  controls.forEach(el=>el.disabled=true)
   try{
-    await navigator.clipboard.writeText(result.value)
-    feedback.textContent='Briefing copiado.'
+    const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body})
+    if(!response.ok||!(await response.json()).ok)throw Error()
+    form.reset()
+    statusText.textContent='Mensagem enviada. Obrigada!'
   }catch{
-    result.focus();result.select()
-    feedback.textContent='O texto está selecionado. Use a opção Copiar do seu dispositivo.'
+    statusText.textContent='Não foi possível confirmar o envio. Tente novamente ou fale comigo pelo Instagram.'
+  }finally{
+    controls.forEach(el=>el.disabled=false)
+    send.disabled=false
   }
-}
-$('#download').onclick=()=>{
-  const file=URL.createObjectURL(new Blob([result.value],{type:'text/plain;charset=utf-8'}))
-  const link=document.createElement('a')
-  link.download='briefing-megalina-fox.txt'
-  link.href=file
-  link.click()
-  setTimeout(()=>URL.revokeObjectURL(file),2000)
-}
+})
+const languageLink=$('.language')
+function keepSection(){languageLink.hash=location.hash;languageLink.search=location.search}
+keepSection()
+languageLink.addEventListener('click',keepSection)

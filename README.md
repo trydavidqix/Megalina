@@ -1,10 +1,8 @@
 # Megalina Fox · Portfólio UGC
 
-MVP em português com a criadora virtual Megalina Fox. A passarela de abertura traz oito looks de outono e inverno e 24 peças. Role para baixo para vestir o próximo look ou para cima para voltar. Use os controles junto ao nome do look para escolher outra combinação. As peças aparecem à esquerda no desktop e abaixo da modelo no celular.
+Portfólio UGC da Megalina Fox. A abertura reúne oito vídeos verticais do Flow. Role para mudar a cena, pause para ver os detalhes ou use “Ver vídeo completo” para conferir a montagem.
 
-Toque em uma peça para ampliá-la. Use o coração para salvar referências no navegador. Na lista de peças salvas, selecione uma delas para rever o look ou use “Incluir no briefing” para adicionar os nomes e as cores à descrição do projeto. Essa seleção pode ser removida no próprio menu de salvos.
-
-Depois da passarela, a apresentação alterna entre três retratos por toque, arraste ou teclado. O portfólio tem filtros por categoria, seis vídeos verticais e um showreel. As fotos foram geradas por IA. Os vídeos são montagens dessas fotos com trilha instrumental original e textos em português.
+Depois da abertura, a apresentação alterna entre três retratos por toque, arraste ou teclado. O portfólio tem filtros por categoria, seis vídeos verticais e um showreel. As fotos foram geradas por IA. Os vídeos dessa seção de portfólio são montagens dessas fotos com trilha instrumental original e textos em português.
 
 ## Abrir e editar
 
@@ -17,13 +15,15 @@ npm run preview
 
 A prévia local usa `http://127.0.0.1:3000`. Execute os outros comandos em um segundo terminal na pasta do projeto.
 
-- Em `dist/passarela.js`, cada entrada de `looks` define o título e os nomes e cores de três peças. As fotos transparentes em `dist/assets/passarela/` usam os nomes `N-megalina.webp`, `N-0.webp`, `N-1.webp` e `N-2.webp`, com N de 1 a 8. Para manter a transição suave, use o mesmo enquadramento de corpo inteiro. O percurso de rolagem e a disposição da vitrine ficam em `dist/passarela.css`.
+- Em `dist/passarela.js`, cada entrada de `looks` define o título e os nomes e cores de três peças. As fotos transparentes em `dist/assets/passarela/` usam os nomes `N-megalina.webp`, `N-0.webp`, `N-1.webp` e `N-2.webp`, com N de 1 a 8. Para manter a transição suave, use o mesmo enquadramento de corpo inteiro. A integração com a rolagem fica em `dist/passarela.js`. O movimento e a perspectiva ficam em `dist/desfile.js` e `dist/desfile.css`. Para a animação em WebGL, abra por HTTP. Ao alterar os recortes, ajuste os contornos e os pontos de articulação em `shapes`.
 - Edite os textos, a apresentação e os serviços em `dist/index.html`.
 - Ajuste as cores, a tipografia e os pontos de quebra em `dist/style.css`.
 - Os projetos e seus textos alternativos estão no início de `dist/app.js`. Cada campo `id` corresponde a um MP4 e cada campo `img` a uma capa WebP em `dist/assets/`.
 - Para publicar em outra hospedagem, use o conteúdo de `dist/`. Mantenha os arquivos de licença junto das fontes e bibliotecas.
 
-O formulário prepara o briefing localmente. A marca pode copiar ou baixar o texto e abrir um rascunho endereçado a megaliafox@gmail.com. O envio fica a cargo da pessoa que revisa a proposta. O Instagram vinculado é [@megalinafox](https://www.instagram.com/megalinafox/).
+O formulário usa /api/contact na Vercel e FormSubmit. Configure CONTACT_TO no servidor e ative o endereço antes do primeiro uso. Para testar a API use vercel dev.
+
+Assinatura em [Signatura Monoline](https://www.dafont.com/signatura-monoline-script.font).
 
 ## Usar com Codex
 
@@ -49,4 +49,4 @@ npm audit
 
 Os testes de interface usam o DOM simulado do jsdom. O teste de MCP lista as ferramentas dos servidores e a opção `--docs` consulta o catálogo do Context7. Para validar o visual, confira a página em uma janela larga e outra estreita, teste o teclado, a navegação por toque, a abertura dos MP4 e a opção de movimento reduzido.
 
-O site carrega GSAP e Lenis diretamente de `dist/lib/` e respeita a preferência por movimento reduzido. DM Sans e Instrument Serif estão em `dist/fonts/`. Os arquivos estáticos estão prontos para uso e não dependem de uma compilação.
+O site carrega GSAP e Lenis diretamente de `dist/lib/`. A preferência por movimento reduzido desativa as transições da interface. As tomadas da passarela começam sem som e podem ser pausadas. DM Sans e Instrument Serif estão em `dist/fonts/`. Os arquivos estáticos estão prontos para uso e não dependem de uma compilação.
