@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fcfaf6">
+  <title>Megalina Fox — Passarela | Moda, beleza e lifestyle</title>
+  <meta name="description" content="Explore oito looks na passarela interativa de Megalina Fox. Veja as peças de cada composição e conheça o trabalho da criadora virtual de moda, beleza e lifestyle.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Megalina Fox — 2000s soul. Future icon.">
+  <meta property="og:description" content="Criadora virtual de moda, beleza e lifestyle. Explore a passarela, veja os projetos e proponha uma parceria.">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="preload" href="fonts/sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/serif-i.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/passarela/1-megalina.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="lib/gsap.min.js"></script>
+  <script defer src="lib/lenis.min.js"></script>
+  <link rel="stylesheet" href="passarela.css">
+  <script defer src="app.js"></script>
+  <script defer src="passarela.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.7 3.8 12.6C-2.1 6.7 5.9-.5 11 4.8l1 1 1-1C18.1-.5 26.1 6.7 20.2 12.6Z"/></symbol>
+    <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="4.8" width="19" height="14.4" rx="3"/><path d="m3.3 6.5 7.1 5.3q1.6 1.2 3.2 0l7.1-5.3"/></symbol>
+    <symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6.5 4.8c0-1.6 1-2.1 2.4-1.3l11 7c1.3.8 1.3 2.2 0 3l-11 7c-1.4.8-2.4.3-2.4-1.3Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14m0-14L5 19"/></symbol>
+    <symbol id="instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5.1"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.4" cy="6.8" r="1.15" stroke="none" fill="currentColor"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M3 12h18M12 3v18"/></symbol>
+  </svg>
+  <a class="skip" href="#inicio">Ir ao conteúdo</a>
+  <header id="topo">
+    <div class="wrap bar">
+      <a href="#inicio" class="wordmark" aria-label="Megalina Fox, início" translate="no">Megalina <i>Fox</i></a>
+      <nav id="nav" aria-label="Principal">
+        <a href="#inicio" aria-current="location">Passarela</a>
+        <a href="#portfolio">Portfólio</a>
+        <a href="#servicos">Serviços</a>
+        <a href="#sobre">Sobre mim</a>
+      </nav>
+      <div class="bar-actions">
+        <button id="saved-open" aria-label="Peças salvas"><svg aria-hidden="true"><use href="#heart"/></svg><span>Salvos</span> <span id="saved-num">(0)</span></button>
+        <button class="top-contact" aria-label="Contato para parcerias" data-brief><svg aria-hidden="true"><use href="#mail"/></svg><span>Contato</span></button>
+        <button class="menu" aria-label="Abrir menu" aria-controls="nav" aria-expanded="false"><span></span><span></span></button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <section class="runway" id="inicio" aria-labelledby="runway-title">
+      <div class="runway-pin">
+        <aside class="wardrobe" aria-label="Peças deste look">
+          <div class="items"></div>
+        </aside>
+        <div class="stage">
+          <div class="season">
+            <p>Editorial UGC <span>·</span> 2026</p>
+            <h1 id="runway-title">Outono Inverno</h1>
+            <button type="button" class="scroll-hint" aria-label="Avançar para o próximo look">
+              <svg aria-hidden="true" viewBox="0 0 18 26"><rect x="1.5" y="1.5" width="15" height="23" rx="7.5"/><path d="M9 7v4"/></svg>
+              <span>Role para trocar o look</span>
+            </button>
+          </div>
+          <div class="lineup" aria-label="Próximos looks"></div>
+          <div class="lead">
+            <div class="costumes">
+              <img src="assets/passarela/1-megalina.webp" alt="Megalina de cardigã amarelo e saia de cetim" class="outfit visible" width="490" height="1518" fetchpriority="high" draggable="false">
+            </div>
+          </div>
+          <div class="look-controls">
+            <div class="look-title" aria-live="polite" aria-atomic="true">
+              <div id="look-name">Tricô manteiga</div>
+              <span class="sr" id="look-desc"></span>
+            </div>
+            <div class="look-switch">
+              <button id="look-prev" aria-label="Look anterior"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+              <span>Look <span id="look-id">01</span></span>
+              <button id="look-next" aria-label="Próximo look"><svg aria-hidden="true"><use href="#next"/></svg></button>
+            </div>
+            <div class="look-progress" role="group" aria-label="Escolher look"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="criadora" class="hero" aria-label="Apresentação">
+      <div class="scene" role="group" aria-label="Ensaios em destaque">
+        <div class="portraits">
+          <img class="portrait current" width="1536" height="1024" src="assets/beleza.webp" alt="Megalina apresenta um hidratante rosa ao lado do rosto." loading="lazy" draggable="false">
+          <img class="portrait" width="1536" height="1024" src="assets/moda.webp" alt="Megalina veste blazer marrom e óculos escuros." aria-hidden="true" loading="lazy" draggable="false">
+          <img class="portrait" width="1536" height="1024" src="assets/lifestyle.webp" alt="Megalina sorri com um café gelado na mão." aria-hidden="true" fetchpriority="low" draggable="false">
+        </div>
+        <div class="viewfinder">
+          <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+          <div class="rec" aria-hidden="true"><span></span>REC</div>
+          <svg class="battery" aria-hidden="true" viewBox="0 0 31 16"><rect x="1" y="1" width="25" height="14" rx="3"/><path d="M29 6v4" stroke-width="2"/><rect x="4" y="4" width="19" height="8" rx="1" fill="currentColor" stroke="none"/></svg>
+          <span aria-hidden="true" class="timecode">00:00:00</span>
+          <div class="picker" role="group" aria-label="Escolha uma foto de capa">
+            <button type="button" aria-label="Capa de beleza" aria-pressed="true"><img src="assets/beleza-mini.webp" width="180" height="240" alt="" draggable="false"></button>
+            <button type="button" aria-label="Capa de moda" aria-pressed="false"><img src="assets/moda-mini.webp" width="180" height="240" alt="" draggable="false"></button>
+            <button type="button" aria-label="Capa de lifestyle" aria-pressed="false"><img src="assets/lifestyle-mini.webp" width="180" height="240" alt="" draggable="false"></button>
+          </div>
+        </div>
+      </div>
+      <div class="wrap intro">
+        <div class="intro-content">
+          <div class="eyebrow"><span>Criadora virtual</span><b aria-hidden="true"></b><span translate="no">@megalinafox</span></div>
+          <h2 class="cover-title" lang="en" translate="no">2000s soul.<br><em>Future icon.</em></h2>
+          <p>Sou a Megalina Fox. Crio editoriais de moda, beleza e lifestyle com inspiração nos anos 2000.</p>
+          <div class="intro-actions">
+            <a class="pill" href="#portfolio"><svg aria-hidden="true"><use href="#grid"/></svg>Ver portfólio</a>
+            <button class="watch" data-reel="showreel"><span><svg aria-hidden="true"><use href="#play"/></svg></span>Assistir showreel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="portfolio" class="portfolio wrap" aria-labelledby="galleryTitle">
+      <div class="gallery-head">
+        <h2 id="galleryTitle">Portfólio</h2>
+        <div class="filters" role="group" aria-label="Filtrar portfólio">
+          <button type="button" data-filter="todos" aria-pressed="true">Todos</button>
+          <button type="button" data-filter="beleza" aria-pressed="false">Beleza</button>
+          <button type="button" data-filter="moda" aria-pressed="false">Moda</button>
+          <button type="button" data-filter="lifestyle" aria-pressed="false">Lifestyle</button>
+        </div>
+        <div class="track-controls">
+          <button class="round prev" aria-label="Trabalhos anteriores" disabled><svg aria-hidden="true"><use href="#prev"/></svg></button>
+          <button class="round next" aria-label="Próximos trabalhos"><svg aria-hidden="true"><use href="#next"/></svg></button>
+        </div>
+      </div>
+      <div class="track" role="group" aria-label="Vídeos de demonstração"></div>
+      <p class="legend">Projetos conceituais com imagens geradas por IA.</p>
+      <span class="sr" id="galleryStatus" role="status"></span>
+    </section>
+    <section id="servicos" class="services" aria-labelledby="servicesTitle">
+      <div class="wrap split">
+        <div><h2 id="servicesTitle">Serviços</h2><p>Da primeira ideia ao arquivo pronto para a sua marca publicar.</p><button class="pill" data-brief>Montar um briefing</button></div>
+        <div class="formats">
+          <details name="formato" open>
+            <summary>Vídeos UGC<svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Do primeiro plano ao último corte, construo uma história curta em torno do produto. O formato vertical funciona em Reels, TikTok e Shorts.</p>
+          </details>
+          <details name="formato">
+            <summary>Imagens de produto<svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Combino cenas de uso com detalhes de cores, texturas e embalagens. Cada composição ganha versões para o feed e os stories.</p>
+          </details>
+          <details name="formato">
+            <summary>Criativos para anúncios<svg aria-hidden="true"><use href="#plus"/></svg></summary>
+            <p>Crio versões da mesma ideia com aberturas e chamadas diferentes para sua equipe testar nas campanhas. Definimos os canais e o período de uso no briefing.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+    <section id="sobre" class="about wrap split" aria-labelledby="aboutTitle">
+      <img src="assets/retrato.webp" loading="lazy" alt="Megalina tirando uma foto no espelho com luz da manhã." width="504" height="758">
+      <div>
+        <div class="place"><a class="fox-ig" href="https://www.instagram.com/megalinafox/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Megalina Fox, abre em nova aba" translate="no"><svg aria-hidden="true"><use href="#instagram"/></svg>@megalinafox</a></div>
+        <h2 id="aboutTitle">Oi, sou a Megalina.</h2>
+        <p>Sou uma criadora virtual de moda, beleza e lifestyle. Minhas referências vêm dos anos 2000, dos óculos de lentes coloridas ao brilho do gloss.</p>
+        <p>Gosto de começar pelo detalhe que muda o look. Um sapato vinho num dia de tons neutros ou uma argola dourada com jeans. É assim que penso cada parceria.</p><div class="collab"><span>Parcerias</span><a href="mailto:megaliafox@gmail.com" class="fox-email">megaliafox@gmail.com</a></div>
+        <button class="pill" data-brief><svg aria-hidden="true"><use href="#mail"/></svg>Vamos conversar</button>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap"><a href="#inicio" class="wordmark" translate="no">Megalina <i>Fox</i></a><div class="networks"><a class="fox-ig" href="https://www.instagram.com/megalinafox/" target="_blank" rel="noopener noreferrer" aria-label="Instagram de Megalina Fox, abre em nova aba" translate="no"><svg aria-hidden="true"><use href="#instagram"/></svg>@megalinafox</a><a href="mailto:megaliafox@gmail.com" class="fox-email">megaliafox@gmail.com</a></div><a class="back" href="#inicio">Voltar ao topo</a></div>
+  </footer>
+  <dialog id="piece" class="closet-dialog" aria-labelledby="piece-name" data-lenis-prevent>
+    <div class="dialog-top">
+      <span class="mini-type" id="piece-code"></span>
+      <button class="round" data-close aria-label="Fechar peça"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <div class="product-view"></div>
+    <h2 id="piece-name"></h2>
+    <p id="piece-color"></p>
+    <button class="pill" id="piece-save"><svg aria-hidden="true"><use href="#heart"/></svg><span>Salvar peça</span></button>
+  </dialog>
+  <dialog id="saved" class="closet-dialog" aria-labelledby="saved-title" data-lenis-prevent>
+    <div class="dialog-top"><h2 id="saved-title">Peças salvas</h2><button class="round" data-close aria-label="Fechar peças salvas"><svg aria-hidden="true"><use href="#close"/></svg></button></div>
+    <div id="saved-list"></div>
+    <button class="pill" id="use-saved">Incluir no briefing</button>
+    <p id="saved-note"></p>
+  </dialog>
+  <dialog id="player" aria-labelledby="playing" data-lenis-prevent>
+    <div class="dialog-top">
+      <h2 id="playing">Showreel</h2>
+      <button class="round" data-close aria-label="Fechar vídeo"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <video controls playsinline preload="none" aria-describedby="description"></video>
+    <p id="description" class="sr"></p>
+    <div class="player-bottom">
+      <button class="round" id="earlier" aria-label="Vídeo anterior"><svg aria-hidden="true"><use href="#prev"/></svg></button>
+      <span id="clipCategory" aria-live="polite"></span>
+      <button class="round" id="later" aria-label="Próximo vídeo"><svg aria-hidden="true"><use href="#next"/></svg></button>
+    </div>
+  </dialog>
+  <dialog id="brief" aria-labelledby="briefTitle" data-lenis-prevent>
+    <div class="dialog-top">
+      <h2 id="briefTitle">Vamos conversar?</h2>
+      <button class="round" data-close aria-label="Fechar briefing"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    </div>
+    <form id="request">
+      <p>Prepare um briefing ou escreva direto para <a href="mailto:megaliafox@gmail.com" class="fox-email">megaliafox@gmail.com</a>.</p>
+      <label>Sua marca<input required name="marca" autocomplete="organization" maxlength="80" placeholder="Nome da marca…"></label>
+      <label>E-mail de contato<input type="email" name="contato" autocomplete="email" required spellcheck="false" maxlength="160" placeholder="voce@marca.com"></label>
+      <label>Serviço
+        <select name="servico"><option>Vídeos UGC</option><option>Imagens de produto</option><option>Criativos para anúncios</option><option>Pacote personalizado</option></select>
+      </label>
+      <label>Sobre o projeto<textarea name="projeto" rows="3" required maxlength="2000" placeholder="Produto, ideia e prazo da campanha…"></textarea></label>
+      <button class="pill">Preparar briefing</button>
+    </form>
+    <div id="ready" hidden>
+      <p>Revise o briefing e abra o rascunho no seu aplicativo de e-mail. Você decide quando enviar.</p>
+      <textarea aria-label="Texto do briefing" readonly rows="8"></textarea>
+      <div><a class="pill" id="compose" href="mailto:megaliafox@gmail.com"><svg aria-hidden="true"><use href="#mail"/></svg>Abrir e-mail</a><button id="copy" class="pill light">Copiar texto</button><button id="download" class="pill light">Baixar .txt</button></div>
+      <p class="copy-status" role="status"></p>
+      <button id="change">Editar briefing</button>
+    </div>
+  </dialog>
+</body>
+</html>

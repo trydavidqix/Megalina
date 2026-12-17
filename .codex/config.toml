@@ -1,0 +1,14 @@
+[mcp_servers.context7]
+command = "node"
+args = ["tools/mcp.mjs", "context7"]
+startup_timeout_sec = 25
+
+[mcp_servers.playwright]
+command = "node"
+args = ["tools/mcp.mjs", "playwright"]
+startup_timeout_sec = 25
+
+[mcp_servers.chrome-devtools]
+command = "node"
+args = ["tools/mcp.mjs", "chrome-devtools"]
+startup_timeout_sec = 25
