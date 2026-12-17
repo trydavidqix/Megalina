@@ -17,13 +17,15 @@ module.exports=async function contact(req,res){
     const response=await fetch('https://formsubmit.co/ajax/'+to,{
       method:'POST',headers:{Accept:'application/json','Content-Type':'application/json',Origin:origin,Referer:origin+'/'},
       body:JSON.stringify({name:data.marca,email:data.contato.trim(),service:data.servico,message:data.projeto,_subject:'Megalina Fox | UGC',_template:'table',_url:origin+'/',_captcha:'false'}),
-      signal:AbortSignal.timeout(16000)
+      signal:AbortSignal.timeout(45000)
     })
+    console.info("Provider response",response.status,response.headers.get("content-type"))
     const result=await response.json()
     if(!response.ok||String(result.success)!=='true'||/activat|confirm your/i.test(result.message)){
       console.warn('Contact provider',response.status,/activat/i.test(result.message)?'activation':'rejected')
       return done(502)
     }
     return done(200)
-  }catch{console.warn('Contact provider unavailable');return done(502)}
+  }catch(err){console.warn('Contact provider unavailable',err.name,err.cause?.code);return done(502)}
 }
+
