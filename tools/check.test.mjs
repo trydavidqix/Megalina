@@ -180,6 +180,7 @@ for(const en of [true,false]){
    assert.ok($('#brief').open)
    click('#brief [data-close]')
    assert.equal(w.location.hash,'')
+   assert.equal($('.language').hash,'')
    assert.equal(w.location.search,'?categoria=asmr')
    assert.deepEqual($$('.duration').map(e=>e.textContent),['0:04','0:06','0:10'])
    assert.equal($('.project .caption').firstChild.textContent,en?'The first pour':'O primeiro café')
@@ -233,3 +234,17 @@ test('API salva no Blob privado e recusa erro de armazenamento, origem externa e
   assert.deepEqual(await run(),[503,false])
   assert.equal(saved.length,1)
 })
+
+for(const en of [true,false]){
+ test('O link de idioma pode ser copiado após abrir e fechar o briefing '+(en?'EN':'PT-BR'),t=>{
+    const {$,click}=setup(t,false,'#brief',en)
+    assert.equal($('.language').hash,'#brief')
+    click('#brief [data-close]')
+    assert.equal($('.language').hash,'')
+    click('[data-filter=asmr]')
+    assert.equal($('.language').hash,'#portfolio')
+    assert.equal($('.language').search,'?categoria=asmr')
+    click('nav a[href="#servicos"]')
+    assert.equal($('.language').hash,'#servicos')
+ })
+}

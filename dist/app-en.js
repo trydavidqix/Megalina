@@ -57,6 +57,7 @@ for(const link of $$('a[href^="#"]')){
     const dest=$(link.hash)
     const scrollTop=Math.max(0,window.scrollY+dest.getBoundingClientRect().top-header.offsetHeight)
     if(location.hash!==link.hash)history.pushState(null,'',link.hash)
+    keepSection()
     if(lenis)lenis.scrollTo(scrollTop,{duration:.9})
     else window.scrollTo({top:scrollTop,behavior:'instant'})
     dest.setAttribute('tabindex','-1')
@@ -146,6 +147,7 @@ filters.forEach(btn=>btn.onclick=()=>{
   else url.searchParams.set('categoria',type)
   url.hash='portfolio'
   history.replaceState(null,'',url)
+  keepSection()
   render(type,true)
 })
 function moveTrack(sign){
@@ -239,6 +241,7 @@ function openBriefURL(){
 }
 brief.addEventListener('close',()=>{
   if(location.hash==='#brief')history.replaceState(null,'',location.pathname+location.search)
+  keepSection()
 })
 window.addEventListener('hashchange',openBriefURL)
 openBriefURL()
@@ -287,4 +290,6 @@ form.addEventListener('submit',async e=>{
 const languageLink=$('.language')
 function keepSection(){languageLink.hash=location.hash;languageLink.search=location.search}
 keepSection()
+window.addEventListener('hashchange',keepSection)
+window.addEventListener('popstate',keepSection)
 languageLink.addEventListener('click',keepSection)

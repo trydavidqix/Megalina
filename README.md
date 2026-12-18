@@ -14,14 +14,16 @@ npm run preview
 ```
 
 A prévia local usa `http://127.0.0.1:3000`. Execute os outros comandos em um segundo terminal na pasta do projeto.
+
 - Os pontos de corte em quadros a 24 fps estão em `dist/passarela.js`. Ajuste-os ao trocar `dist/assets/desfile/completo.mp4`.
 - Edite HTML e textos nas duas versões, `dist/index.html` e `dist/pt-br.html`. Use `#brief` para abrir o formulário diretamente.
 - Ajuste as cores, a tipografia e os pontos de quebra em `dist/style.css`.
-- Os projetos e seus textos alternativos estão no início de `dist/app.js`. Cada campo `id` corresponde a um MP4 e cada campo `img` a uma capa WebP em `dist/assets/`.
+- Os projetos e seus textos alternativos estão no início de `dist/app-en.js` e `dist/app.js`. Cada campo `id` corresponde a um MP4 e cada campo `img` a uma capa WebP em `dist/assets/`.
 - Para publicar em outra hospedagem, use o conteúdo de `dist/`. Mantenha os arquivos de licença junto das fontes e bibliotecas.
 - O portfólio é estático. Para o contato funcionar, publique também a função em `api/contact.js` com acesso ao armazenamento privado.
-A API /api/contact grava propostas no Vercel Blob privado megalina-briefs por 30 dias. A confirmação indica recebimento na pasta briefs. A notificação pelo FormSubmit é independente e pode demorar ou falhar.
- O navegador tenta novamente uma vez diante de uma recusa temporária HTTP 429 ou 503. Uma falha ambígua não dispara outro envio. A pasta privada é o registro de recebimento.
+
+A API /api/contact grava propostas no Vercel Blob privado megalina-briefs por 30 dias. A confirmação indica recebimento na pasta briefs. A notificação pelo FormSubmit é independente e pode demorar ou falhar. O navegador tenta novamente uma vez diante de uma recusa temporária HTTP 429 ou 503. Uma falha ambígua não dispara outro envio. A pasta privada é o registro de recebimento.
+
 Assinatura em [Signatura Monoline](https://www.dafont.com/signatura-monoline-script.font).
 
 ## Usar com Codex
