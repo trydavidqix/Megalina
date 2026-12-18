@@ -96,8 +96,10 @@ test('Capa acessível, teclado e modo com animações',t=>{
   assert.equal(w.document.activeElement,thumbs[2])
   assert.match($('.current').src,/lifestyle.webp$/)
   click('.watch');click('#player [data-close]')
-  click('.filters button:nth-child(2)')
+  click('.filters [data-filter=beleza]')
   assert.equal($$('.project').length,2)
+  click('.filters [data-filter=ads]')
+  assert.equal($$('.project').length,3)
 })
 test('Navegação e menu móvel',t=>{
   const {w,$,click}=setup(t)
@@ -112,11 +114,11 @@ test('Navegação e menu móvel',t=>{
 })
 test('Filtros, abertura e fechamento de todos os vídeos',t=>{
   const {w,$,$$,click}=setup(t)
-  assert.equal($$('.project').length,9)
+  assert.equal($$('.project').length,12)
   const ids=new Set()
-  for(const type of ['beleza','moda','lifestyle','asmr']){
+  for(const type of ['beleza','moda','lifestyle','asmr','ads']){
     click('[data-filter='+type+']')
-    assert.equal($$('.project').length,type==='asmr'?3:2)
+    assert.equal($$('.project').length,['asmr','ads'].includes(type)?3:2)
     assert.equal(new URL(w.location).searchParams.get('categoria'),type)
     for(const card of $$('.project')){
       card.click()
@@ -133,17 +135,17 @@ test('Filtros, abertura e fechamento de todos os vídeos',t=>{
       assert.ok(!$('#player').open&&!$('#player video').hasAttribute('src'))
     }
   }
-  assert.equal(ids.size,9)
+  assert.equal(ids.size,12)
   click('[data-filter=todos]')
-  assert.equal($$('.project').length,9)
+  assert.equal($$('.project').length,12)
   click('.watch')
-  assert.equal($('#clipCategory').textContent,'Showreel · 1 / 10')
+  assert.equal($('#clipCategory').textContent,'Showreel · 1 / 13')
   assert.ok($('#player video').src.endsWith('/showreel.mp4'))
   assert.ok(existsSync('dist/assets/showreel.mp4'))
 })
 test('Links diretos e categoria inválida',t=>{
   assert.equal(setup(t,false,'?categoria=moda#portfolio').$$('.project').length,2)
-  assert.equal(setup(t,false,'?categoria=constructor#portfolio').$$('.project').length,9)
+  assert.equal(setup(t,false,'?categoria=constructor#portfolio').$$('.project').length,12)
 })
 test('Abertura de criadora sem vitrine',t=>{
   const {$}=setup(t)
@@ -159,12 +161,12 @@ for(const en of [true,false]){
   assert.equal($('.runway button,.look-controls'),null)
   const v=$('.runway video')
   assert.ok(v.autoplay&&v.muted&&v.loop&&v.playsInline)
-  assert.ok($('.project').textContent.includes(en?'Skincare routine':'Rotina de pele'))
+  assert.ok($('.project').textContent.includes(en?'Morning essence':'Essência da manhã'))
   assert.equal($('select option').textContent,en?'UGC videos':'Vídeos UGC')
  })
 }
 for(const en of [true,false]){
- test('Idioma dos nove vídeos e do showreel '+(en?'EN':'PT-BR'),t=>{
+ test('Idioma dos doze vídeos e do showreel '+(en?'EN':'PT-BR'),t=>{
   const {$,$$,click}=setup(t,false,'',en)
   for(const btn of [...$$('.project'),$('.watch')]){
     btn.click()

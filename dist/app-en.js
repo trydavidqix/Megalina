@@ -3,6 +3,9 @@ const $ = selector => document.querySelector(selector)
 const $$ = selector => Array.from(document.querySelectorAll(selector))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const projects = [
+  {"id": "essence", "title": "Morning essence", "type": "ads", "format": "Concept", "img": "essence", "desc": "A morning skincare concept with a close look at the bottle, texture and application.", "duration": "0:15"},
+  {"id": "case", "title": "Listen for the click", "type": "ads", "format": "Concept", "img": "case", "desc": "A phone case snaps into place before the phone meets the keys.", "duration": "0:15"},
+  {"id": "handbag", "title": "By the door", "type": "ads", "format": "Concept", "img": "handbag", "desc": "A burgundy shoulder bag holds gloves and lip balm for the day.", "duration": "0:16"},
   { id:'rotina', title:'Skincare routine', type:'beleza', format:'Demo', img:'pele', desc:'Megalina shows the texture of Flora moisturizer and applies it to her face.' },
   {"id": "pour", "title": "The first pour", "type": "asmr", "format": "No talking", "img": "pour", "desc": "Coffee pours into a white cup by a city window.", "duration": "0:04"},
   { id:'estilo', title:'Outfit of the day', type:'moda', format:'Styling', img:'look', desc:'A brown blazer with jeans, a leather bag and sunglasses.' },
@@ -15,7 +18,7 @@ const projects = [
 ]
 const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'ASMR · UGC',desc:'Coffee, skincare and everyday rituals.'}
 const showreel = { id:'showreel', title:'Megalina Fox', format:'Showreel', img:'retrato', desc:'Highlights from my beauty, fashion and lifestyle shoots, featuring skincare, a blazer outfit, coffee and fragrance.' }
-const label = {asmr:'ASMR', todos:'All', beleza:'Beauty', moda:'Fashion', lifestyle:'Lifestyle'}
+const label = {ads:'Ads', asmr:'ASMR', todos:'All', beleza:'Beauty', moda:'Fashion', lifestyle:'Lifestyle'}
 let lenis
 function smoothSetup(){
   lenis?.destroy()

@@ -110,3 +110,18 @@ body .socials a svg{width:21px;height:21px}
 }
 @media(max-height:650px){.runway .stage .season p{display:none}}
 @media(max-height:540px){.runway .stage .pitch{display:none}}
+@media(max-width:1260px){
+  .gallery-head{flex-wrap:wrap;justify-content:space-between}
+  .filters{flex:1 0 100%;order:3;flex-wrap:wrap;margin-left:0}
+  .filters button{flex-grow:1;min-height:44px}
+}
+@media(max-width:710px){.filters button{flex:1 0 26%;padding-inline:.25rem}}
+@media(max-width:760px) and (orientation:portrait) and (max-height:740px){
+  .stage .cinema .take.on{height:56%}
+  .runway .stage .season{top:78%}
+  .runway .stage .season p{display:none}
+}
+@media(min-width:761px) and (orientation:portrait){
+  .stage .cinema .take.on{object-position:center}
+  .runway .stage .season h1{max-width:100%;font-size:clamp(3rem,7vw,5.75rem)}
+}
