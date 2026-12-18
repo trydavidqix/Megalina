@@ -6,7 +6,7 @@
   const campaigns = ['diary','beauty','home','tech','asmr','portfolio','outreach']
   let host = ''
   try { host = new URL(document.referrer).hostname } catch {}
-  const referral = Object.entries({'instagram.com':'instagram','tiktok.com':'tiktok','youtube.com':'youtube','youtu.be':'youtube','facebook.com':'facebook','linktr.ee':'linktree'})
+  const referral = Object.entries({'instagram.com':'instagram','tiktok.com':'tiktok','youtube.com':'youtube','youtu.be':'youtube','facebook.com':'facebook','fb.com':'facebook','m.me':'facebook','linktr.ee':'linktree'})
     .find(([domain])=>host===domain || host.endsWith('.'+domain))?.[1]
   function tag(key,options,other){
     const value = (url.searchParams.get('utm_'+key)||'').toLowerCase()
@@ -16,7 +16,7 @@
   if(disabled)return
   const attribution = Object.freeze({
     source:tag('source',sourceNames,referral||'direct'),
-    medium:tag('medium',media,'unknown'),
+    medium:tag('medium',media,referral?(referral==='linktree'?'referral':'social'):'unknown'),
     campaign:tag('campaign',campaigns,'none'),
     language:document.documentElement.lang==='en'?'en':'pt-BR'
   })

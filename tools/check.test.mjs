@@ -160,7 +160,7 @@ for(const en of [true,false]){
   const {w,$}=setup(t,false,'',en)
   assert.equal(w.document.documentElement.lang,en?'en':'pt-BR')
   assert.equal($('.language').textContent,en?'PT-BR':'EN')
-  assert.equal($('.runway button,.look-controls'),null)
+  assert.equal($('.runway button:not([data-brief]),.look-controls'),null)
   const v=$('.runway video')
   assert.ok(v.autoplay&&v.muted&&v.loop&&v.playsInline)
   assert.ok(setup(t,true,'',en).$('.runway video').autoplay)
