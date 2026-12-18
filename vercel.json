@@ -10,5 +10,35 @@
     "api/contact.js": {
       "includeFiles": "lib/signature.png"
     }
-  }
+  },
+  "rewrites": [
+    {
+      "source": "/portfolio",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/services",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/pt-br",
+      "destination": "/pt-br.html"
+    },
+    {
+      "source": "/pt-br/portfolio",
+      "destination": "/pt-br.html"
+    },
+    {
+      "source": "/pt-br/services",
+      "destination": "/pt-br.html"
+    },
+    {
+      "source": "/pt-br/about",
+      "destination": "/pt-br.html"
+    }
+  ]
 }

@@ -41,7 +41,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape' && $('nav').classList.contains('expanded')){toggleMenu(false);menu.focus()}
 })
 const links = $$('nav a')
-const sections=links.map(a=>$(a.hash))
+const sections=links.map(a=>document.getElementById(a.dataset.section))
 const header=$('header')
 let activeSection=''
 function indicateSection(){
@@ -49,23 +49,20 @@ function indicateSection(){
   const section=sections.findLast(s=>s.getBoundingClientRect().top<=top) || sections[0]
   if(section.id===activeSection)return
   activeSection=section.id
-  links.forEach(a=>a.hash==='#'+activeSection ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'))
+  links.forEach(a=>a.dataset.section===activeSection ? a.setAttribute('aria-current','location') : a.removeAttribute('aria-current'))
 }
 window.addEventListener('scroll',indicateSection,{passive:true})
 indicateSection()
-for(const link of $$('a[href^="#"]')){
-  link.addEventListener('click',event=>{
-    if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey)return
-    event.preventDefault()
-    const dest=$(link.hash)
-    const scrollTop=Math.max(0,window.scrollY+dest.getBoundingClientRect().top-header.offsetHeight)
-    if(location.hash!==link.hash)history.pushState(null,'',link.hash)
-    keepSection()
-    if(lenis)lenis.scrollTo(scrollTop,{duration:.9})
-    else window.scrollTo({top:scrollTop,behavior:'instant'})
+function scrollSection(id,animate){
+  const dest=document.getElementById(id)
+  const top=id==='inicio'?0:Math.max(0,window.scrollY+dest.getBoundingClientRect().top-header.offsetHeight)
+  if(!animate)lenis?.resize()
+  if(lenis)lenis.scrollTo(top,{duration:.9,immediate:!animate})
+  else window.scrollTo({top,behavior:'instant'})
+  if(animate){
     dest.setAttribute('tabindex','-1')
     dest.focus({preventScroll:true})
-  })
+  }
 }
 
 // Ensaio de capa
@@ -130,7 +127,7 @@ function render(type='todos',animate=false){
   displayed=projects.filter(p=>type==='todos'||p.type===type)
   filters.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.filter===type)))
   track.innerHTML=displayed.map(p=>`<button class="project" data-reel="${p.id}" aria-label="Assistir ao vídeo “${p.title}”, ${label[p.type]}">
-    <img width="504" height="758" loading="lazy" src="assets/${p.img}.webp" alt="" draggable="false">
+    <img width="504" height="758" loading="lazy" src="/assets/${p.img}.webp" alt="" draggable="false">
     <span class="small-play"><svg aria-hidden="true"><use href="#play"/></svg></span>
     <span class="duration">${p.duration||'0:08'}</span>
     <span class="caption">${p.title}<small>${label[p.type]} · ${p.format}</small></span></button>`).join('')
@@ -139,18 +136,13 @@ function render(type='todos',animate=false){
   $('#galleryStatus').textContent=displayed.length+' vídeos na categoria '+label[type]
   if(animate&&window.gsap&&!reduced.matches)gsap.from(track.children,{opacity:.2,y:12,duration:.4,stagger:.04,ease:'power2.out',clearProps:'opacity,transform'})
 }
-function fromURL(){render(new URL(location.href).searchParams.get('categoria')||'todos')}
+function fromURL(){render(siteRoutes.category())}
 fromURL()
 window.addEventListener('popstate',fromURL)
 filters.forEach(btn=>btn.onclick=()=>{
   const type=btn.dataset.filter
   if(btn.getAttribute('aria-pressed')==='true')return
-  const url=new URL(location.href)
-  if(type==='todos')url.searchParams.delete('categoria')
-  else url.searchParams.set('categoria',type)
-  url.hash='portfolio'
-  history.replaceState(null,'',url)
-  keepSection()
+  siteRoutes.filter(type)
   render(type,true)
 })
 function moveTrack(sign){
@@ -206,8 +198,8 @@ function playAt(i){
   player.classList.toggle('runway-film',full)
   $('#clipCategory').textContent=full?item.format:item.format+' · '+(current+1)+' / '+playlist.length
   $('#description').textContent=full||item.type==='asmr'?item.desc:item.desc+' Montagem de fotos com trilha instrumental, sem falas.'
-  video.poster=full?'assets/desfile/1.jpg':'assets/'+item.img+'.webp'
-  video.src='assets/'+item.id+'.mp4'
+  video.poster=full?'/assets/desfile/1.jpg':'/assets/'+item.img+'.webp'
+  video.src='/assets/'+item.id+'.mp4'
   video.play().catch(()=>{})
 }
 document.addEventListener('click',e=>{
@@ -244,7 +236,7 @@ function openBriefURL(){
 }
 brief.addEventListener('close',()=>{
   if(location.hash==='#brief')history.replaceState(null,'',location.pathname+location.search)
-  keepSection()
+  siteRoutes.language()
 })
 window.addEventListener('hashchange',openBriefURL)
 openBriefURL()
@@ -276,9 +268,4 @@ form.addEventListener('submit',async e=>{
     send.disabled=false
   }
 })
-const languageLink=$('.language')
-function keepSection(){languageLink.hash=location.hash;languageLink.search=location.search}
-keepSection()
-window.addEventListener('hashchange',keepSection)
-window.addEventListener('popstate',keepSection)
-languageLink.addEventListener('click',keepSection)
+siteRoutes.init(scrollSection)

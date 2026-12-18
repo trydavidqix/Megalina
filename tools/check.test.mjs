@@ -26,6 +26,7 @@ function setup(t, motions = false, search='',en=false){
   vm.runInContext(readFileSync('dist/lib/gsap.min.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync('dist/lib/lenis.min.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync('dist/campaign.js','utf8'),dom.getInternalVMContext())
+  vm.runInContext(readFileSync('dist/routes.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync(en?'dist/app-en.js':'dist/app.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync('dist/desfile.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync('dist/passarela.js','utf8'),dom.getInternalVMContext())
@@ -35,8 +36,8 @@ for(const en of [true,false]){
  test('Aviso de privacidade e origem controlada '+(en?'EN':'PT-BR'),t=>{
   const {w,$}=setup(t,false,'?utm_source=instagram&utm_campaign=home&utm_medium=paid#brief',en)
   const notice=en?'privacy.html':'privacidade.html'
-  assert.equal($('footer .legal-link a').getAttribute('href'),notice)
-  assert.equal($('#request .notice a').getAttribute('href'),notice)
+  assert.equal($('footer .legal-link a').getAttribute('href'),'/'+notice)
+  assert.equal($('#request .notice a').getAttribute('href'),'/'+notice)
   const page=readFileSync('dist/'+notice,'utf8')
   assert.ok(page.includes('David William')&&page.includes('CNPD')&&!page.includes('@gmail'))
   assert.deepEqual({...w.mfCampaign},{source:'instagram',campaign:'home',medium:'paid',language:en?'en':'pt-BR'})
@@ -77,7 +78,7 @@ test('Referências locais e rótulos',t=>{
   for(const item of $$('[src],link[href],a[href],use[href]')){
     const ref=item.getAttribute('src')||item.getAttribute('href')
     if(ref.startsWith('mailto:')||ref.startsWith('https://'))continue
-    const exists=ref.startsWith('#') ? !!$(ref) : existsSync('dist/'+ref)
+    const exists=ref.startsWith('#') ? !!$(ref) : existsSync('dist/'+ref)||JSON.parse(readFileSync('vercel.json')).rewrites.some(route=>route.source===ref&&existsSync('dist'+route.destination))
     assert.ok(exists,ref)
   }
   for(const b of $$('button,a'))assert.ok(b.textContent.trim()||b.getAttribute('aria-label'))
@@ -105,8 +106,8 @@ test('Navegação e menu móvel',t=>{
   const {w,$,click}=setup(t)
   click('.menu')
   assert.equal($('.menu').getAttribute('aria-expanded'),'true')
-  click('nav a[href="#sobre"]')
-  assert.equal(w.location.hash,'#sobre')
+  click('nav a[href="/pt-br/about"]')
+  assert.equal(w.location.pathname,'/pt-br/about')
   assert.equal($('.menu').getAttribute('aria-expanded'),'false')
   click('.menu')
   w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}))
@@ -119,7 +120,7 @@ test('Filtros, abertura e fechamento de todos os vídeos',t=>{
   for(const type of ['beleza','moda','lifestyle','asmr','ads']){
     click('[data-filter='+type+']')
     assert.equal($$('.project').length,['asmr','ads'].includes(type)?3:2)
-    assert.equal(new URL(w.location).searchParams.get('categoria'),type)
+    assert.equal(new URL(w.location).searchParams.get('category'),({moda:'fashion',beleza:'beauty'})[type]||type)
     for(const card of $$('.project')){
       card.click()
       assert.ok($('#player').open)
@@ -151,7 +152,7 @@ test('Abertura de criadora sem vitrine',t=>{
   const {$}=setup(t)
   assert.equal($('.wardrobe,#saved-open,#saved,#piece,.favorite,.garment'),null)
   assert.equal($('#runway-title').textContent,'UGC Creator')
-  assert.equal($('.work-link').hash,'#portfolio')
+  assert.equal($('.work-link').pathname,'/pt-br/portfolio')
 })
 for(const en of [true,false]){
  test('Autoplay e idioma '+(en?'EN':'PT-BR'),t=>{
@@ -171,7 +172,7 @@ for(const en of [true,false]){
   for(const btn of [...$$('.project'),$('.watch')]){
     btn.click()
     const file='assets/'+(en&&!['pour','gloves','reset'].includes(btn.dataset.reel)?'en/':'')+btn.dataset.reel+'.mp4'
-    assert.equal($('#player video').getAttribute('src'),file)
+    assert.equal($('#player video').getAttribute('src'),'/'+file)
     assert.ok(existsSync('dist/'+file))
     click('#player [data-close]')
   }
@@ -225,7 +226,7 @@ for(const en of [true,false]){
    click('#brief [data-close]')
    assert.equal(w.location.hash,'')
    assert.equal($('.language').hash,'')
-   assert.equal(w.location.search,'?categoria=asmr')
+   assert.equal(w.location.search,'?category=asmr')
    assert.deepEqual($$('.duration').map(e=>e.textContent),['0:04','0:06','0:10'])
    assert.equal($('.project .caption').firstChild.textContent,en?'The first pour':'O primeiro café')
    assert.equal($$('a[href="https://www.facebook.com/megalinafox/"]').length,2)
@@ -266,10 +267,10 @@ for(const en of [true,false]){
     click('#brief [data-close]')
     assert.equal($('.language').hash,'')
     click('[data-filter=asmr]')
-    assert.equal($('.language').hash,'#portfolio')
-    assert.equal($('.language').search,'?categoria=asmr')
-    click('nav a[href="#servicos"]')
-    assert.equal($('.language').hash,'#servicos')
+    assert.equal($('.language').pathname,en?'/pt-br/portfolio':'/portfolio')
+    assert.equal($('.language').search,'?category=asmr')
+    click('nav a[data-section="servicos"]')
+    assert.equal($('.language').pathname,en?'/pt-br/services':'/services')
  })
 }
 test('Servidor entrega ao Gmail com destinatário fixo e sem relay',async()=>{
@@ -318,4 +319,15 @@ test('Conta própria recebe só o aviso, inclusive com pontos e aliases Gmail',a
   await module.exports({method:'POST',headers:{host:'example.test',origin:'https://example.test','content-type':'application/json'},body:{name:'Example',email,service:'UGC',message:'Test'}},{status(){return this},json(){}})
  }
  assert.deepEqual(sent,['self','self','brief','receipt'])
+})
+test('Links antigos, URLs diretas e troca de idioma',t=>{
+ for(const [id,path] of Object.entries({inicio:'/',portfolio:'/portfolio',servicos:'/services',sobre:'/about'})){
+  const {w,$}=setup(t,false,'?utm_source=instagram#'+id,true)
+  assert.equal(w.location.pathname,path)
+  assert.equal(w.location.hash,'')
+  assert.equal($('.language').pathname,path==='/'?'/pt-br':'/pt-br'+path)
+  assert.equal($('.language').search,'?utm_source=instagram')
+  const pt=setup(t,false,$('.language').pathname.slice(1))
+  assert.equal(pt.$('.language').pathname,path)
+ }
 })
