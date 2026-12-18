@@ -291,16 +291,12 @@ test('Briefing organizado, texto seguro e assunto compatível com o filtro',asyn
 })
 for(const language of ['en','pt-BR']){
  test('Confirmação automática '+language,async()=>{
-  const module={},messages=[],keys=new Set()
-  const put=async k=>{if(keys.has(k))throw Error('Blob already exists');keys.add(k)}
-  const crypto=await import('node:crypto')
-  vm.runInNewContext(readFileSync('lib/receipt.js','utf8'),{module,__dirname:'lib',require:key=>key==='node:fs'?{readFileSync}:key==='node:path'?{join:(...parts)=>parts.join('/')}:key==='node:crypto'?crypto:key==='@vercel/blob'?{put}:{createTransport:()=>({sendMail:async m=>messages.push(m)})},process:{env:{CONTACT_TO:'example@gmail.com',GMAIL_APP_PASSWORD:'mock'}}})
+  const module={},messages=[]
+  vm.runInNewContext(readFileSync('lib/receipt.js','utf8'),{module,__dirname:'lib',require:key=>key==='node:fs'?{readFileSync}:key==='node:path'?{join:(...parts)=>parts.join('/')}:{createTransport:()=>({sendMail:async m=>messages.push(m)})},process:{env:{CONTACT_TO:'example@gmail.com',GMAIL_APP_PASSWORD:'mock'}}})
   const data={email:'visitor@example.com',language,message:'PRIVATE_CONTENT'}
   const send=module.exports.confirmReceipt
-  assert.equal(await send(data,0),'submitted')
-  assert.equal(await send(data,1000),'duplicate')
-  assert.equal(await send({...data,language:language==='en'?'pt-BR':'en'},2000),'submitted')
-  assert.equal(await send(data,240000),'submitted')
+  assert.deepEqual(await Promise.all([send(data),send(data)]),['submitted','submitted'])
+  assert.equal(await send(data),'submitted')
   assert.equal(messages.length,3)
   const m=messages[0]
   assert.equal(m.to.address,data.email)
@@ -312,7 +308,7 @@ for(const language of ['en','pt-BR']){
   for(const field of ['subject','text','html'])assert.match(m[field],language==='en'?/Thanks for reaching out/:/Obrigada pelo contato/)
  })
 }
-test('Conta própria recebe só o aviso, inclusive com pontos e aliases Gmail',async()=>{
+test('Cada envio válido gera aviso e agradecimento, inclusive para a própria conta',async()=>{
  const module={},sent=[]
  const deps={'@vercel/blob':{put:async()=>{}},'@vercel/functions':{waitUntil:()=>{}},
   '../lib/receipt':{confirmReceipt:async()=>sent.push('receipt')},
@@ -321,7 +317,7 @@ test('Conta própria recebe só o aviso, inclusive com pontos e aliases Gmail',a
  for(const email of ['owner@gmail.com','O.Wner+en@googlemail.com','visitor+pt@gmail.com']){
   await module.exports({method:'POST',headers:{host:'example.test',origin:'https://example.test','content-type':'application/json'},body:{name:'Example',email,service:'UGC',message:'Test'}},{status(){return this},json(){}})
  }
- assert.deepEqual(sent,['self','self','brief','receipt'])
+ assert.deepEqual(sent,['self','receipt','self','receipt','brief','receipt'])
 })
 test('Links antigos, URLs diretas e troca de idioma',t=>{
  for(const [id,path] of Object.entries({inicio:'/',portfolio:'/portfolio',servicos:'/services',sobre:'/about'})){
