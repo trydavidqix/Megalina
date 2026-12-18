@@ -278,3 +278,12 @@ test('Servidor entrega ao Gmail com destinatário fixo e sem relay',async()=>{
  assert.equal(messages[0].to,'example@gmail.com')
  assert.equal(messages[0].replyTo,'brand@example.com')
 })
+test('Briefing organizado, texto seguro e assunto compatível com o filtro',async()=>{
+ const {formatBrief}=await import('../lib/inbox.js')
+ const m=formatBrief({name:'A & B',service:'Ad creatives',email:'teste@example.com',message:'Olá\n<script>',source:'direct',medium:'unknown',campaign:'none'})
+ assert.match(m.subject,/Megalina Fox \| UGC — A & B/)
+ assert.match(m.html,/Olá<br>&lt;script&gt;/)
+ assert.match(m.html,/A &amp; B/)
+ assert.doesNotMatch(m.html,/unknown|· none|<script>/)
+ assert.match(m.text,/Criativos para anúncios/)
+})
