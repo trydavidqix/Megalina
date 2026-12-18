@@ -25,8 +25,8 @@ const siteRoutes = (() => {
     const slug=new URL(location.href).searchParams.get('category')
     return Object.keys(categories).find(key=>categories[key]===slug)||'todos'
   }
-  function language(){
-    document.querySelector('.language').href=path(current(),!pt)+location.search+location.hash
+  function language(id=current()){
+    document.querySelector('.language').href=path(id,!pt)+location.search+location.hash
   }
   function filter(type){
     const url=new URL(location.href)
@@ -57,8 +57,9 @@ const siteRoutes = (() => {
     window.addEventListener('popstate',restore)
     window.addEventListener('hashchange',restore)
     if(current()!=='inicio'&&!location.hash){
+      const initial=location.href
       scroll(current(),false)
-      document.fonts?.ready.then(()=>{if(!location.hash)scroll(current(),false)})
+      document.fonts?.ready.then(()=>{if(location.href===initial)scroll(current(),false)})
     }
   }
   normalize()

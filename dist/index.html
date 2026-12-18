@@ -30,7 +30,8 @@
   <link rel="stylesheet" href="/desfile.css">
   <script defer src="/campaign.js"></script>
   <script defer src="/routes.js"></script>
-  <script defer src="/app-en.js"></script>
+  <script defer src="/content-en.js"></script>
+  <script defer src="/app.js"></script>
   <script defer src="/desfile.js"></script>
   <script defer src="/passarela.js"></script>
 <link rel="preload" href="/fonts/signatura.woff2" as="font" type="font/woff2" crossorigin></head>
@@ -72,9 +73,9 @@
 
         <div class="stage filmed">
           <div class="season">
-            <p>@megalinafox</p>
+            <p translate="no">@megalinafox</p>
             <h1 id="runway-title">UGC Creator</h1>
-            <div class="pitch">I create beauty, home and ASMR videos for brands.</div>
+            <div class="pitch">Beauty, style and ASMR videos for your brand.</div>
             <a class="work-link" data-section="portfolio" href="/portfolio">View portfolio <span aria-hidden="true">↘</span></a>
 
           </div>
@@ -87,13 +88,13 @@
         <div class="portraits">
           <img class="portrait current" width="1536" height="1024" src="/assets/beleza.webp" alt="Megalina holds a pink moisturizer next to her face." loading="lazy" draggable="false">
           <img class="portrait" width="1536" height="1024" src="/assets/moda.webp" alt="Megalina wears a brown blazer and sunglasses." aria-hidden="true" loading="lazy" draggable="false">
-          <img class="portrait" width="1536" height="1024" src="/assets/lifestyle.webp" alt="Megalina smiles with an iced coffee in hand." aria-hidden="true" fetchpriority="low" draggable="false">
+          <img class="portrait" loading="lazy" width="1536" height="1024" src="/assets/lifestyle.webp" alt="Megalina smiles with an iced coffee in hand." aria-hidden="true" fetchpriority="low" draggable="false">
         </div>
         <div class="viewfinder">
           <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
           <div class="rec" aria-hidden="true"><span></span>REC</div>
           <svg class="battery" aria-hidden="true" viewBox="0 0 31 16"><rect x="1" y="1" width="25" height="14" rx="3"/><path d="M29 6v4" stroke-width="2"/><rect x="4" y="4" width="19" height="8" rx="1" fill="currentColor" stroke="none"/></svg>
-          <span aria-hidden="true" class="timecode">00:00:00</span>
+          <span aria-hidden="true" class="timecode">01 / 03</span>
           <div class="picker" role="group" aria-label="Choose a cover photo">
             <button type="button" aria-label="Beauty cover" aria-pressed="true"><img src="/assets/beleza-mini.webp" width="180" height="240" alt="" draggable="false"></button>
             <button type="button" aria-label="Fashion cover" aria-pressed="false"><img src="/assets/moda-mini.webp" width="180" height="240" alt="" draggable="false"></button>
@@ -103,12 +104,12 @@
       </div>
       <div class="wrap intro">
         <div class="intro-content">
-          <div class="eyebrow"><span>Virtual creator</span><b aria-hidden="true"></b><span translate="no">@megalinafox</span></div>
+          <div class="eyebrow"><span translate="no">@megalinafox</span><b aria-hidden="true"></b><span>UGC &amp; ASMR</span></div>
           <h2 class="cover-title">Sound on.<br><em>Slow down.</em></h2>
           <p>A cup on a windowsill. The click of a compact. I turn everyday sounds into short product stories.</p>
           <div class="intro-actions">
             <a class="pill" data-section="portfolio" href="/portfolio"><svg aria-hidden="true"><use href="#grid"/></svg>View portfolio</a>
-            <button class="watch" data-reel="showreel"><span><svg aria-hidden="true"><use href="#play"/></svg></span>Watch showreel</button>
+            <button class="watch" data-reel="showreel"><span><svg aria-hidden="true"><use href="#play"/></svg></span>Watch showreel <small>0:15</small></button>
           </div>
         </div>
       </div>
@@ -190,14 +191,18 @@
     <form id="request">
       <input class="trap" tabindex="-1" aria-hidden="true" name="website" autocomplete="off">
       <label>Your brand<input required name="marca" autocomplete="organization" maxlength="80" placeholder="Brand name…"></label>
-      <label>Contact email<input type="email" name="contato" autocomplete="email" required spellcheck="false" maxlength="160" placeholder="you@brand.com"></label>
+      <label>Contact email<input type="email" name="contato" autocapitalize="none" inputmode="email" pattern=".+@.+[.].+" autocomplete="email" required spellcheck="false" maxlength="160" placeholder="you@brand.com"></label>
       <label>Service
         <select name="servico"><option>UGC videos</option><option>ASMR video</option><option>Product imagery</option><option>Ad creatives</option><option>Custom package</option><option>Privacy request</option></select>
       </label>
       <label>About the project<textarea name="projeto" rows="3" required maxlength="2000" placeholder="Product, deliverables, usage and deadline…"></textarea></label>
-      <small class="notice">Your brief is stored privately for 30 days. Our server sends a copy directly to Gmail. <a href="/privacy.html" target="_blank" rel="noopener">Privacy notice ↗</a></small>
+      <small class="notice">Your brief is stored privately for 30 days. You’ll get a confirmation by email. <a href="/privacy.html" target="_blank" rel="noopener">Privacy notice ↗</a></small>
       <button class="pill">Send message</button>
-      <p role="status"></p><a class="contact-alt" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/megalinafox/">Or message me on Instagram</a>
+      <p role="status" tabindex="-1" aria-live="polite"></p>
+      <div class="received" hidden>
+        <p>Check your inbox for a confirmation. You can reply to that email to add details.</p>
+        <button type="button" class="pill" data-close>Done</button>
+      </div><a class="contact-alt" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/megalinafox/">Or message me on Instagram</a>
     </form>
   </dialog>
 </body>

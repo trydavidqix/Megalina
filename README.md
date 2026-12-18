@@ -18,7 +18,7 @@ A prévia local usa `http://127.0.0.1:3000`. Execute os outros comandos em um se
 - Os pontos de corte em quadros a 24 fps estão em `dist/passarela.js`. Ajuste-os ao trocar `dist/assets/desfile/completo.mp4`.
 - Edite HTML e textos nas duas versões, `dist/index.html` e `dist/pt-br.html`. Use `#brief` para abrir o formulário diretamente.
 - Ajuste as cores, a tipografia e os pontos de quebra em `dist/style.css`.
-- Os projetos e seus textos alternativos estão no início de `dist/app-en.js` e `dist/app.js`. Cada campo `id` corresponde a um MP4 e cada campo `img` a uma capa WebP em `dist/assets/`.
+- Os projetos e seus textos alternativos estão no início de `dist/content-en.js` e `dist/content-pt-br.js`. Cada campo `id` corresponde a um MP4 e cada campo `img` a uma capa WebP em `dist/assets/`.
 - Para publicar em outra hospedagem, use o conteúdo de `dist/`. Mantenha os arquivos de licença junto das fontes e bibliotecas.
 - O portfólio é estático. Para o contato funcionar, publique também a função em `api/contact.js` com acesso ao armazenamento privado.
 
