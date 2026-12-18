@@ -25,11 +25,53 @@ function setup(t, motions = false, search='',en=false){
   w.HTMLMediaElement.prototype.load=()=>{}
   vm.runInContext(readFileSync('dist/lib/gsap.min.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync('dist/lib/lenis.min.js','utf8'),dom.getInternalVMContext())
+  vm.runInContext(readFileSync('dist/campaign.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync(en?'dist/app-en.js':'dist/app.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync('dist/desfile.js','utf8'),dom.getInternalVMContext())
   vm.runInContext(readFileSync('dist/passarela.js','utf8'),dom.getInternalVMContext())
   return {w,$,$$,click}
 }
+for(const en of [true,false]){
+ test('Aviso de privacidade e origem controlada '+(en?'EN':'PT-BR'),t=>{
+  const {w,$}=setup(t,false,'?utm_source=instagram&utm_campaign=home&utm_medium=paid#brief',en)
+  const notice=en?'privacy.html':'privacidade.html'
+  assert.equal($('footer .legal-link a').getAttribute('href'),notice)
+  assert.equal($('#request .notice a').getAttribute('href'),notice)
+  const page=readFileSync('dist/'+notice,'utf8')
+  assert.ok(page.includes('David William')&&page.includes('CNPD')&&!page.includes('@gmail'))
+  assert.deepEqual({...w.mfCampaign},{source:'instagram',campaign:'home',medium:'paid',language:en?'en':'pt-BR'})
+  assert.ok($('#brief').open)
+  assert.equal($('.language').search,w.location.search)
+ })
+}
+test('Campanhas descartam texto livre, respeitam GPC e não contam dois cliques iguais',t=>{
+  const {w,$}=setup(t,false,'?utm_source=person%40example.com&utm_campaign=user-info')
+  assert.equal(w.mfCampaign.source,'direct')
+  assert.equal(w.mfCampaign.campaign,'none')
+  const events=[]
+  const run=optOut=>vm.runInNewContext(readFileSync('dist/campaign.js','utf8'),{
+    window:{addEventListener(){}},location:w.location,URL,document:w.document,
+    navigator:{globalPrivacyControl:optOut},fetch:async(url,opt)=>events.push(JSON.parse(opt.body))
+  })
+  run(true)
+  assert.equal(events.length,0)
+  run(false)
+  for(let i=0;i<2;i++)$('.work-link').dispatchEvent(new w.MouseEvent('click',{bubbles:true}))
+  assert.deepEqual(events.map(x=>x.event),['view','portfolio'])
+  assert.ok(!JSON.stringify(events).includes('person'))
+})
+test('Métricas aceitam apenas rótulos predefinidos da mesma origem',()=>{
+  const module={},log=[]
+  vm.runInNewContext(readFileSync('api/events.js','utf8'),{module,console:{info:(...args)=>log.push(args)}})
+  const body={source:'kit',campaign:'home',medium:'email',language:'en',event:'brief',extra:'private'}
+  const run=(source,origin='https://example.test')=>module.exports({method:'POST',
+    headers:{host:'example.test',origin,'content-type':'application/json'},body:{...body,source}},
+    {status(n){return {end:()=>n}}})
+  assert.equal(run('kit'),204)
+  assert.equal(run('kit','https://spam.example'),403)
+  assert.equal(run('email@example.test'),400)
+  assert.deepEqual(log,[['MF_EVENT','brief','kit','email','home','en']])
+})
 test('Referências locais e rótulos',t=>{
   const {$$,$}=setup(t)
   for(const item of $$('[src],link[href],a[href],use[href]')){

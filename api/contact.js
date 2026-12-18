@@ -14,10 +14,22 @@ module.exports=async function contact(req,res){
     data[key]=value.trim()
   }
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))return fail(400)
+  const allowed={
+    source:['instagram','tiktok','youtube','facebook','linktree','kit','direct'],
+    medium:['social','organic','paid','referral','email','unknown'],
+    campaign:['diary','beauty','home','tech','asmr','portfolio','outreach','none'],
+    language:['en','pt-BR']
+  }
+  for(const [key,labels] of Object.entries(allowed)){
+    if(labels.includes(input[key]))data[key]=input[key]
+  }
   try{
     const received=new Date().toISOString()
     await put('briefs/'+received.replace(/:/g,'-')+'-'+crypto.randomUUID()+'.json',
       JSON.stringify({received,...data}),{access:'private',contentType:'application/json',ttlDays:30})
   }catch(err){console.error('Brief storage failed',err.name);return fail(503)}
+  if(data.source && data.medium && data.campaign && data.language){
+    console.info('MF_EVENT','received',data.source,data.medium,data.campaign,data.language)
+  }
   return res.status(201).json({ok:true})
 }

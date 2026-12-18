@@ -13,7 +13,7 @@ const projects = [
   { id:'detalhes', title:'Meu par favorito', type:'moda', format:'Acessórios', img:'joias', desc:'Detalhes de brincos de argola dourados e de um look com blazer.' },
   { id:'diario', title:'Manhã sem pressa', type:'lifestyle', format:'Minivlog', img:'manha', desc:'Um caderno na cama, uma pausa no espelho e a saída para o café.' }
 ]
-const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'Editorial UGC · Moda',desc:'Megalina caminha, sorri e muda de pose em oito tomadas. Vídeo sem som gerado no Google Flow.'}
+const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'ASMR · UGC',desc:'Café, skincare e rituais do dia a dia.'}
 const showreel = { id:'showreel', title:'Megalina Fox', format:'Showreel', img:'retrato', desc:'Seleção de fotos de beleza, moda e lifestyle. Megalina apresenta o hidratante, monta o look de blazer, toma café e experimenta um perfume.' }
 const label = {asmr:'ASMR', todos:'Todos', beleza:'Beleza', moda:'Moda', lifestyle:'Lifestyle'}
 let lenis
@@ -266,7 +266,7 @@ form.addEventListener('submit',async e=>{
   e.preventDefault()
   if(send.disabled||!form.reportValidity())return
   const data=Object.fromEntries(new FormData(form))
-  const body=JSON.stringify({name:data.marca.trim(),email:data.contato.trim(),service:data.servico,message:data.projeto.trim(),
+  const body=JSON.stringify({...window.mfCampaign,name:data.marca.trim(),email:data.contato.trim(),service:data.servico,message:data.projeto.trim(),
     _subject:'Megalina Fox | UGC',_template:'table',_honeypot:data.website,_captcha:'false',_url:location.origin+'/'})
   send.disabled=true
   statusText.textContent='Enviando…'

@@ -13,7 +13,7 @@ const projects = [
   { id:'detalhes', title:'My favorite pair', type:'moda', format:'Accessories', img:'joias', desc:'Gold hoop earrings paired with a blazer.' },
   { id:'diario', title:'A slow morning', type:'lifestyle', format:'Minivlog', img:'manha', desc:'A notebook on the bed, a moment at the mirror and a walk to the café.' }
 ]
-const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'Editorial UGC · Fashion',desc:'Megalina walks, smiles and changes poses in eight silent shots generated in Google Flow.'}
+const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'ASMR · UGC',desc:'Coffee, skincare and everyday rituals.'}
 const showreel = { id:'showreel', title:'Megalina Fox', format:'Showreel', img:'retrato', desc:'Highlights from my beauty, fashion and lifestyle shoots, featuring skincare, a blazer outfit, coffee and fragrance.' }
 const label = {asmr:'ASMR', todos:'All', beleza:'Beauty', moda:'Fashion', lifestyle:'Lifestyle'}
 let lenis
@@ -266,7 +266,7 @@ form.addEventListener('submit',async e=>{
   e.preventDefault()
   if(send.disabled||!form.reportValidity())return
   const data=Object.fromEntries(new FormData(form))
-  const body=JSON.stringify({name:data.marca.trim(),email:data.contato.trim(),service:data.servico,message:data.projeto.trim(),
+  const body=JSON.stringify({...window.mfCampaign,name:data.marca.trim(),email:data.contato.trim(),service:data.servico,message:data.projeto.trim(),
     _subject:'Megalina Fox | UGC',_template:'table',_honeypot:data.website,_captcha:'false',_url:location.origin+'/'})
   send.disabled=true
   statusText.textContent='Sending…'

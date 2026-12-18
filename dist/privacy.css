@@ -1,0 +1,11 @@
+@font-face{font-family:Signature;src:url(fonts/signatura.woff2)}
+body{margin:0 auto;background:#fcfaf6;color:#28231f;font:17px/1.6 system-ui,sans-serif}
+main{width:min(88%,680px);margin:auto;padding:2rem 0 4rem}
+nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1em;padding:1.2rem 0;border-block:1px solid #d5ccc1}
+nav:first-child{border-top:none}
+nav:first-child a:first-child{font:2.4rem/1 Signature,cursive;text-decoration:none}
+a{color:inherit;text-underline-offset:.22em}
+h1{font:italic 400 clamp(2.8rem,8vw,5.6rem)/1 Georgia,serif;letter-spacing:-.04em;margin:3rem 0 .6rem}
+time{color:#73614b;font-size:.92rem}
+h2{font-size:1.2rem;margin:2.1rem 0 .25rem}
+p{margin:.35rem 0 2rem}
