@@ -45,7 +45,7 @@ module.exports=async function contact(req,res){
   const self=owner && mailbox(owner)===mailbox(data.email)
   waitUntil(notify(data,self).then(route=>console.info('MF_INBOX smtp submitted',route))
     .catch(()=>console.error('MF_INBOX delivery failed')))
-  if(!self)waitUntil(confirmReceipt(data).then(()=>console.info('MF_RECEIPT smtp submitted',data.language||'en'))
-    .catch(()=>console.error('MF_RECEIPT skipped or failed')))
+  if(!self)waitUntil(confirmReceipt(data).then(status=>console.info('MF_RECEIPT',status==='duplicate'?'duplicate':'smtp submitted',data.language||'en'))
+    .catch(err=>console.error('MF_RECEIPT',err.message==='reservation'?'reservation failed':'smtp failed')))
   return res.status(201).json({ok:true})
 }

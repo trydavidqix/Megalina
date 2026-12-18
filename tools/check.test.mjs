@@ -292,13 +292,16 @@ test('Briefing organizado, texto seguro e assunto compatível com o filtro',asyn
 for(const language of ['en','pt-BR']){
  test('Confirmação automática '+language,async()=>{
   const module={},messages=[],keys=new Set()
-  const put=async k=>{if(keys.has(k))throw Error('duplicate');keys.add(k)}
+  const put=async k=>{if(keys.has(k))throw Error('Blob already exists');keys.add(k)}
   const crypto=await import('node:crypto')
   vm.runInNewContext(readFileSync('lib/receipt.js','utf8'),{module,__dirname:'lib',require:key=>key==='node:fs'?{readFileSync}:key==='node:path'?{join:(...parts)=>parts.join('/')}:key==='node:crypto'?crypto:key==='@vercel/blob'?{put}:{createTransport:()=>({sendMail:async m=>messages.push(m)})},process:{env:{CONTACT_TO:'example@gmail.com',GMAIL_APP_PASSWORD:'mock'}}})
   const data={email:'visitor@example.com',language,message:'PRIVATE_CONTENT'}
-  await module.exports.confirmReceipt(data)
-  await assert.rejects(module.exports.confirmReceipt(data))
-  assert.equal(messages.length,1)
+  const send=module.exports.confirmReceipt
+  assert.equal(await send(data,0),'submitted')
+  assert.equal(await send(data,1000),'duplicate')
+  assert.equal(await send({...data,language:language==='en'?'pt-BR':'en'},2000),'submitted')
+  assert.equal(await send(data,240000),'submitted')
+  assert.equal(messages.length,3)
   const m=messages[0]
   assert.equal(m.to.address,data.email)
   assert.ok(m.html.includes('cid:'+m.attachments[0].cid))
