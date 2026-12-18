@@ -162,7 +162,7 @@ for(const en of [true,false]){
   assert.equal($('.language').textContent,en?'PT-BR':'EN')
   assert.equal($('.runway button,.look-controls'),null)
   const v=$('.runway video')
-  assert.ok(!v.autoplay&&v.muted&&v.loop&&v.playsInline)
+  assert.ok(v.autoplay&&v.muted&&v.loop&&v.playsInline)
   assert.ok(setup(t,true,'',en).$('.runway video').autoplay)
   assert.ok($('.project').textContent.includes(en?'Morning essence':'Essência da manhã'))
   assert.equal($('select option').textContent,en?'UGC videos':'Vídeos UGC')

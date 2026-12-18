@@ -2,7 +2,7 @@
 .stage:before,.stage:after,.lineup,.filmed .lead,.walk-toggle[hidden]{display:none}
 .cinema{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .cinema canvas{position:absolute;inset:-4%;width:108%;height:108%;filter:blur(16px);visibility:hidden}
-.filmed .cinema canvas{visibility:visible;opacity:.32}
+.filmed .cinema canvas.painted{visibility:visible;opacity:.32}
 @media(max-width:760px){
   .filmed .cinema canvas{display:none}
   .stage .cinema{background:linear-gradient(180deg,#b2b1b8,#c5c4ca 52%,#cfced3)}
@@ -156,7 +156,6 @@ body .socials a svg{width:21px;height:21px}
  .bar nav.expanded{max-height:calc(100dvh - var(--bar));overflow:auto}
 }
 @media(prefers-reduced-motion:reduce){
- .runway{height:var(--screen)}
  .rec span{animation:none}
 }
 
