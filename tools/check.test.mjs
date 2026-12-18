@@ -239,7 +239,7 @@ test('API salva no Blob privado e recusa erro de armazenamento, origem externa e
   const module={exports:{}},saved=[]
   let offline=false
   const put=async(...args)=>{if(offline)throw Error('offline');saved.push(args)}
-  const env={GMAIL_APP_PASSWORD:"mock"};const notified=[];vm.runInNewContext(readFileSync('api/contact.js','utf8'),{module,process:{env},require:key=>key==='@vercel/functions'?{waitUntil:p=>p}:key==='../lib/inbox'?{notify:async data=>{notified.push(data);return 'mock'}}:{put},console,crypto:{randomUUID:()=> 'test'}})
+  const env={GMAIL_APP_PASSWORD:"mock"};const notified=[];vm.runInNewContext(readFileSync('api/contact.js','utf8'),{module,process:{env},require:key=>key==='../lib/receipt'?{confirmReceipt:async()=>{}}:key==='@vercel/functions'?{waitUntil:p=>p}:key==='../lib/inbox'?{notify:async data=>{notified.push(data);return 'mock'}}:{put},console,crypto:{randomUUID:()=> 'test'}})
   const headers={host:'example.test',origin:'https://example.test','content-type':'application/json'}
   const body={name:'Example',email:'brand@example.com',message:'ASMR',service:'Video'}
   const run=async(req={})=>{
@@ -253,6 +253,7 @@ test('API salva no Blob privado e recusa erro de armazenamento, origem externa e
   assert.deepEqual(await run({headers:{...headers,origin:'https://other.example'}}),[403,false])
   assert.deepEqual(await run({body:{...body,_honeypot:'test'}}),[400,false])
   assert.deepEqual(await run({body:{...body,email:'invalid'}}),[400,false])
+  assert.deepEqual(await run({body:{...body,email:'one@example.com,two@example.com'}}),[400,false])
   offline=true
   assert.deepEqual(await run(),[503,false])
   assert.equal(saved.length,1);assert.equal(notified.length,1);assert.equal(notified[0].email,body.email)
@@ -287,3 +288,20 @@ test('Briefing organizado, texto seguro e assunto compatível com o filtro',asyn
  assert.doesNotMatch(m.html,/unknown|· none|<script>/)
  assert.match(m.text,/Criativos para anúncios/)
 })
+for(const language of ['en','pt-BR']){
+ test('Confirmação automática '+language,async()=>{
+  const module={},messages=[],keys=new Set()
+  const put=async k=>{if(keys.has(k))throw Error('duplicate');keys.add(k)}
+  const crypto=await import('node:crypto')
+  vm.runInNewContext(readFileSync('lib/receipt.js','utf8'),{module,require:key=>key==='node:crypto'?crypto:key==='@vercel/blob'?{put}:{createTransport:()=>({sendMail:async m=>messages.push(m)})},process:{env:{CONTACT_TO:'example@gmail.com',GMAIL_APP_PASSWORD:'mock'}}})
+  const data={email:'visitor@example.com',language,message:'PRIVATE_CONTENT'}
+  await module.exports.confirmReceipt(data)
+  await assert.rejects(module.exports.confirmReceipt(data))
+  assert.equal(messages.length,1)
+  const m=messages[0]
+  assert.equal(m.to.address,data.email)
+  assert.equal(m.replyTo,'example@gmail.com')
+  assert.doesNotMatch(JSON.stringify(m),/PRIVATE_CONTENT/)
+  for(const field of ['subject','text','html'])assert.match(m[field],language==='en'?/Thanks for reaching out/:/Obrigada pelo contato/)
+ })
+}

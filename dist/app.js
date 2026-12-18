@@ -257,7 +257,7 @@ form.addEventListener('submit',async e=>{
   e.preventDefault()
   if(send.disabled||!form.reportValidity())return
   const data=Object.fromEntries(new FormData(form))
-  const body=JSON.stringify({...window.mfCampaign,name:data.marca.trim(),email:data.contato.trim(),service:data.servico,message:data.projeto.trim(),
+  const body=JSON.stringify({...window.mfCampaign,language:'pt-BR',name:data.marca.trim(),email:data.contato.trim(),service:data.servico,message:data.projeto.trim(),
     _honeypot:data.website})
   send.disabled=true
   statusText.textContent='Enviando…'

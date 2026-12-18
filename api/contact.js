@@ -1,3 +1,4 @@
+const {confirmReceipt}=require('../lib/receipt')
 const {put}=require('@vercel/blob')
 const {waitUntil}=require('@vercel/functions')
 const {notify}=require('../lib/inbox')
@@ -15,7 +16,7 @@ module.exports=async function contact(req,res){
     if(typeof value!=='string'||!value.trim()||value.length>max||key!=='message'&&/[\r\n]/.test(value))return fail(400)
     data[key]=value.trim()
   }
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))return fail(400)
+  if(!/^[a-zA-Z0-9.!#$%&'*+/=?^_~{}|~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/.test(data.email))return fail(400)
   const allowed={
     source:['instagram','tiktok','youtube','facebook','linktree','kit','direct'],
     medium:['social','organic','paid','referral','email','unknown'],
@@ -35,5 +36,7 @@ module.exports=async function contact(req,res){
   }
   waitUntil(notify(data).then(route=>console.info('MF_INBOX accepted',route))
     .catch(()=>console.error('MF_INBOX delivery failed')))
+  waitUntil(confirmReceipt(data).then(()=>console.info('MF_RECEIPT accepted',data.language||'en'))
+    .catch(()=>console.error('MF_RECEIPT skipped or failed')))
   return res.status(201).json({ok:true})
 }
