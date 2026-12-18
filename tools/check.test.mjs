@@ -293,13 +293,16 @@ for(const language of ['en','pt-BR']){
   const module={},messages=[],keys=new Set()
   const put=async k=>{if(keys.has(k))throw Error('duplicate');keys.add(k)}
   const crypto=await import('node:crypto')
-  vm.runInNewContext(readFileSync('lib/receipt.js','utf8'),{module,require:key=>key==='node:crypto'?crypto:key==='@vercel/blob'?{put}:{createTransport:()=>({sendMail:async m=>messages.push(m)})},process:{env:{CONTACT_TO:'example@gmail.com',GMAIL_APP_PASSWORD:'mock'}}})
+  vm.runInNewContext(readFileSync('lib/receipt.js','utf8'),{module,__dirname:'lib',require:key=>key==='node:fs'?{readFileSync}:key==='node:path'?{join:(...parts)=>parts.join('/')}:key==='node:crypto'?crypto:key==='@vercel/blob'?{put}:{createTransport:()=>({sendMail:async m=>messages.push(m)})},process:{env:{CONTACT_TO:'example@gmail.com',GMAIL_APP_PASSWORD:'mock'}}})
   const data={email:'visitor@example.com',language,message:'PRIVATE_CONTENT'}
   await module.exports.confirmReceipt(data)
   await assert.rejects(module.exports.confirmReceipt(data))
   assert.equal(messages.length,1)
   const m=messages[0]
   assert.equal(m.to.address,data.email)
+  assert.ok(m.html.includes('cid:'+m.attachments[0].cid))
+  assert.equal(m.attachments[0].content.toString('hex',0,8),'89504e470d0a1a0a')
+  assert.match(m.text,/Megalina Fox/)
   assert.equal(m.replyTo,'example@gmail.com')
   assert.doesNotMatch(JSON.stringify(m),/PRIVATE_CONTENT/)
   for(const field of ['subject','text','html'])assert.match(m[field],language==='en'?/Thanks for reaching out/:/Obrigada pelo contato/)
