@@ -16,7 +16,7 @@ const projects = [
   { id:'detalhes', title:'My favorite pair', type:'moda', format:'Accessories', img:'joias', desc:'Gold hoop earrings paired with a blazer.' },
   { id:'diario', title:'A slow morning', type:'lifestyle', format:'Minivlog', img:'manha', desc:'A notebook on the bed, a moment at the mirror and a walk to the café.' }
 ]
-const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'ASMR · UGC',desc:'Coffee, skincare and everyday rituals.'}
+const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'Editorial UGC · Fashion',desc:'Megalina walks, smiles and changes poses in eight silent shots generated in Google Flow.'}
 const showreel = { id:'showreel', title:'Megalina Fox', format:'Showreel', img:'retrato', desc:'Highlights from my beauty, fashion and lifestyle shoots, featuring skincare, a blazer outfit, coffee and fragrance.' }
 const label = {ads:'Ads', asmr:'ASMR', todos:'All', beleza:'Beauty', moda:'Fashion', lifestyle:'Lifestyle'}
 let lenis

@@ -16,7 +16,7 @@ const projects = [
   { id:'detalhes', title:'Meu par favorito', type:'moda', format:'Acessórios', img:'joias', desc:'Detalhes de brincos de argola dourados e de um look com blazer.' },
   { id:'diario', title:'Manhã sem pressa', type:'lifestyle', format:'Minivlog', img:'manha', desc:'Um caderno na cama, uma pausa no espelho e a saída para o café.' }
 ]
-const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'ASMR · UGC',desc:'Café, skincare e rituais do dia a dia.'}
+const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'Editorial UGC · Moda',desc:'Megalina caminha, sorri e muda de pose em oito tomadas. Vídeo sem som gerado no Google Flow.'}
 const showreel = { id:'showreel', title:'Megalina Fox', format:'Showreel', img:'retrato', desc:'Seleção de fotos de beleza, moda e lifestyle. Megalina apresenta o hidratante, monta o look de blazer, toma café e experimenta um perfume.' }
 const label = {ads:'Anúncios', asmr:'ASMR', todos:'Todos', beleza:'Beleza', moda:'Moda', lifestyle:'Lifestyle'}
 let lenis

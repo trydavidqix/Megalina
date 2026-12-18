@@ -1,7 +1,7 @@
 'use strict'
 ;(()=>{
   const root=document.querySelector('.runway'),pin=root.querySelector('.runway-pin'),v=root.querySelector('video')
-  const cues=[0, 60, 126, 169, 254, 320, 399, 485]
+  const cues=[0,40,87,127,204,260,363,442]
   function step(){
     const distance=Math.max(1,root.offsetHeight-pin.offsetHeight)
     return Math.max(0,Math.min(7,Math.round((document.querySelector('header').offsetHeight-root.getBoundingClientRect().top)*7/distance)))
