@@ -212,8 +212,8 @@ for(const en of [true,false]){
   click('#request button')
   await new Promise(resolve=>setImmediate(resolve))
   assert.equal(brand.value,'')
-  assert.equal(requests.length,2)
-  assert.equal(requests[1][1],true)
+  assert.equal(requests.length,1)
+  assert.equal(requests[0][1],true)
   assert.equal($('#request [role=status]').textContent,en?'Message received. Thank you!':'Mensagem recebida. Obrigada!')
  })
 }
@@ -235,32 +235,11 @@ for(const en of [true,false]){
  })
 }
 
-test('FormSubmit tenta de novo uma vez após recusa temporária, sem duplicar o briefing',async t=>{
-  const {w,$,click}=setup(t,false,'#brief',true)
-  $('[name=marca]').value='Example'
-  $('[name=contato]').value='test@example.com'
-  $('[name=projeto]').value='ASMR test'
-  const calls=[]
-  w.fetch=async (url,opt)=>{
-    calls.push(url)
-    assert.equal(opt.keepalive,true)
-    return {ok:calls.length!==2,status:calls.length===2?503:201,json:async()=>({ok:true})}
-  }
-  const normal=w.setTimeout.bind(w)
-  w.setTimeout=(fn,ms,...a)=>normal(fn,ms===10000?0:ms,...a)
-  click('#request button')
-  await new Promise(resolve=>setTimeout(resolve,40))
-  assert.equal(calls.length,3)
-  assert.equal(calls[0],'/api/contact')
-  assert.match(calls[1],/^https:\/\/formsubmit\.co\//)
-  assert.equal(calls[1],calls[2])
-  assert.equal($('#request [role=status]').textContent,'Message received. Thank you!')
-})
 test('API salva no Blob privado e recusa erro de armazenamento, origem externa e spam',async t=>{
   const module={exports:{}},saved=[]
   let offline=false
   const put=async(...args)=>{if(offline)throw Error('offline');saved.push(args)}
-  vm.runInNewContext(readFileSync('api/contact.js','utf8'),{module,require:key=>{assert.equal(key,'@vercel/blob');return {put}},crypto:{randomUUID:()=> 'test'}})
+  const notified=[];vm.runInNewContext(readFileSync('api/contact.js','utf8'),{module,require:key=>key==='@vercel/functions'?{waitUntil:p=>p}:key==='../lib/inbox'?{notify:async data=>{notified.push(data);return 'mock'}}:{put},console,crypto:{randomUUID:()=> 'test'}})
   const headers={host:'example.test',origin:'https://example.test','content-type':'application/json'}
   const body={name:'Example',email:'brand@example.com',message:'ASMR',service:'Video'}
   const run=async(req={})=>{
@@ -276,7 +255,7 @@ test('API salva no Blob privado e recusa erro de armazenamento, origem externa e
   assert.deepEqual(await run({body:{...body,email:'invalid'}}),[400,false])
   offline=true
   assert.deepEqual(await run(),[503,false])
-  assert.equal(saved.length,1)
+  assert.equal(saved.length,1);assert.equal(notified.length,1);assert.equal(notified[0].email,body.email)
 })
 
 for(const en of [true,false]){
@@ -292,3 +271,16 @@ for(const en of [true,false]){
     assert.equal($('.language').hash,'#servicos')
  })
 }
+test('Servidor entrega ao Gmail com destinatário fixo e sem relay',async()=>{
+ const module={},messages=[]
+ vm.runInNewContext(readFileSync('lib/inbox.js','utf8'),{module,require:()=>({createTransport:()=>({sendMail:async m=>messages.push(m)})}),process:{env:{CONTACT_TO:'example@gmail.com',GMAIL_APP_PASSWORD:'mock'}}})
+ assert.equal(await module.exports.notify({email:'brand@example.com',message:'Brief'}),'gmail')
+ assert.equal(messages[0].to,'example@gmail.com')
+ assert.equal(messages[0].replyTo,'brand@example.com')
+})
+test('Servidor repete apenas uma rejeição temporária do relay',async()=>{
+ const module={};let calls=0
+ vm.runInNewContext(readFileSync('lib/inbox.js','utf8'),{module,require:()=>({}),process:{env:{}},AbortSignal,setTimeout:fn=>fn(),fetch:async()=>++calls===1?{status:503,headers:{get:()=>null}}:{ok:true,json:async()=>({success:true})}})
+ assert.equal(await module.exports.notify({}),'relay')
+ assert.equal(calls,2)
+})

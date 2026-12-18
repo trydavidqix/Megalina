@@ -1,4 +1,6 @@
 const {put}=require('@vercel/blob')
+const {waitUntil}=require('@vercel/functions')
+const {notify}=require('../lib/inbox')
 module.exports=async function contact(req,res){
   const fail=status=>res.status(status).json({ok:false})
   if(req.method!=='POST')return fail(405)
@@ -31,5 +33,7 @@ module.exports=async function contact(req,res){
   if(data.source && data.medium && data.campaign && data.language){
     console.info('MF_EVENT','received',data.source,data.medium,data.campaign,data.language)
   }
+  waitUntil(notify(data).then(route=>console.info('MF_INBOX accepted',route))
+    .catch(()=>console.error('MF_INBOX delivery failed')))
   return res.status(201).json({ok:true})
 }
