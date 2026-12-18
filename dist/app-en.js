@@ -4,15 +4,18 @@ const $$ = selector => Array.from(document.querySelectorAll(selector))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const projects = [
   { id:'rotina', title:'Skincare routine', type:'beleza', format:'Demo', img:'pele', desc:'Megalina shows the texture of Flora moisturizer and applies it to her face.' },
+  {"id": "pour", "title": "The first pour", "type": "asmr", "format": "No talking", "img": "pour", "desc": "Coffee pours into a white cup by a city window.", "duration": "0:04"},
   { id:'estilo', title:'Outfit of the day', type:'moda', format:'Styling', img:'look', desc:'A brown blazer with jeans, a leather bag and sunglasses.' },
+  {"id": "gloves", "title": "Winter gloves", "type": "asmr", "format": "No talking", "img": "gloves", "desc": "A pair of gloves goes into a leather bag. The clasp snaps shut.", "duration": "0:06"},
   { id:'pausa', title:'Coffee break', type:'lifestyle', format:'Minivlog', img:'cafe', desc:'A sunny café table and Megalina enjoying an iced coffee outside.' },
+  {"id": "reset", "title": "Phone reset", "type": "asmr", "format": "No talking", "img": "reset", "desc": "A phone comes out of its box, gets a wipe and a case.", "duration": "0:10"},
   { id:'aroma', title:'Before heading out', type:'beleza', format:'Perfume', img:'perfume', desc:'Megalina shows the Ambre bottle and sprays the fragrance on her neck.' },
   { id:'detalhes', title:'My favorite pair', type:'moda', format:'Accessories', img:'joias', desc:'Gold hoop earrings paired with a blazer.' },
   { id:'diario', title:'A slow morning', type:'lifestyle', format:'Minivlog', img:'manha', desc:'A notebook on the bed, a moment at the mirror and a walk to the café.' }
 ]
 const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'Editorial UGC · Fashion',desc:'Megalina walks, smiles and changes poses in eight silent shots generated in Google Flow.'}
 const showreel = { id:'showreel', title:'Megalina Fox', format:'Showreel', img:'retrato', desc:'Highlights from my beauty, fashion and lifestyle shoots, featuring skincare, a blazer outfit, coffee and fragrance.' }
-const label = {todos:'All', beleza:'Beauty', moda:'Fashion', lifestyle:'Lifestyle'}
+const label = {asmr:'ASMR', todos:'All', beleza:'Beauty', moda:'Fashion', lifestyle:'Lifestyle'}
 let lenis
 function smoothSetup(){
   lenis?.destroy()
@@ -125,7 +128,7 @@ function render(type='todos',animate=false){
   track.innerHTML=displayed.map(p=>`<button class="project" data-reel="${p.id}" aria-label="Watch ${p.title}, ${label[p.type]}">
     <img width="504" height="758" loading="lazy" src="assets/${p.img}.webp" alt="" draggable="false">
     <span class="small-play"><svg aria-hidden="true"><use href="#play"/></svg></span>
-    <span class="duration">0:08</span>
+    <span class="duration">${p.duration||'0:08'}</span>
     <span class="caption">${p.title}<small>${label[p.type]} · ${p.format}</small></span></button>`).join('')
   track.scrollLeft=0
   trackButtons()
@@ -146,6 +149,7 @@ filters.forEach(btn=>btn.onclick=()=>{
   render(type,true)
 })
 function moveTrack(sign){
+  if(track.children.length<2)return
   const step = track.children[1].offsetLeft-track.children[0].offsetLeft
   track.scrollBy({left:step*sign,behavior:reduced.matches?'instant':'smooth'})
 }
@@ -196,9 +200,9 @@ function playAt(i){
   const full=item===runwayFilm
   player.classList.toggle('runway-film',full)
   $('#clipCategory').textContent=full?item.format:item.format+' · '+(current+1)+' / '+playlist.length
-  $('#description').textContent=full?item.desc:item.desc+' Photo montage with instrumental music and no dialogue.'
+  $('#description').textContent=full||item.type==='asmr'?item.desc:item.desc+' Photo montage with instrumental music and no dialogue.'
   video.poster=full?'assets/desfile/1.jpg':'assets/'+item.img+'.webp'
-  video.src=(full?'assets/':'assets/en/')+item.id+'.mp4'
+  video.src=(full||item.type==='asmr'?'assets/':'assets/en/')+item.id+'.mp4'
   video.play().catch(()=>{})
 }
 document.addEventListener('click',e=>{
@@ -225,11 +229,36 @@ $$('[data-brief]').forEach(btn=>btn.onclick=()=>{
   brief.scrollTop=0
 })
 
+function openBriefURL(){
+  if(location.hash==='#brief'&&!brief.open){
+    if(player.open)player.close()
+    toggleMenu(false)
+    openDialog(brief)
+    brief.scrollTop=0
+  }
+}
+brief.addEventListener('close',()=>{
+  if(location.hash==='#brief')history.replaceState(null,'',location.pathname+location.search)
+})
+window.addEventListener('hashchange',openBriefURL)
+openBriefURL()
 const form=$('#request'), statusText=$('#request [role=status]'), send=$('#request button')
 for(const el of [form.elements.marca,form.elements.projeto]){
   el.addEventListener('input',()=>el.setCustomValidity(!el.value.trim()?'Please fill out this field.':''))
 }
 form.addEventListener('input',()=>{if(!send.disabled)statusText.textContent=''})
+async function notifyInbox(body){
+  const sendCopy=()=>fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',keepalive:true,
+    headers:{Accept:'application/json','Content-Type':'application/json'},body})
+  const response=await sendCopy()
+  // Only retry an explicit temporary rejection, never an ambiguous timeout.
+  if(response.status!==429&&response.status!==503)return
+  const hint=response.headers?.get('Retry-After')
+  const delay=hint ? (/^\d+$/.test(hint)?Number(hint)*1000:Date.parse(hint)-Date.now()) : 10000
+  if(!Number.isFinite(delay)||delay>120000)return
+  await new Promise(resolve=>setTimeout(resolve,Math.max(3000,delay)))
+  await sendCopy()
+}
 form.addEventListener('submit',async e=>{
   e.preventDefault()
   if(send.disabled||!form.reportValidity())return
@@ -241,14 +270,11 @@ form.addEventListener('submit',async e=>{
   const controls=[...form.elements].filter(el=>el!==send)
   controls.forEach(el=>el.disabled=true)
   try{
-    const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body})
+    const response=await fetch('/api/contact',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body})
     const result=await response.json()
     if(!response.ok||!result.ok)throw Error()
-    // The brief is already in the private inbox. Email is best-effort.
-    try{
-      fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',keepalive:true,
-        headers:{Accept:'application/json','Content-Type':'application/json'},body}).catch(()=>{})
-    }catch{}
+    // Never block a confirmed private receipt on a third-party email.
+    notifyInbox(body).catch(()=>{})
     form.reset()
     statusText.textContent='Message received. Thank you!'
   }catch{

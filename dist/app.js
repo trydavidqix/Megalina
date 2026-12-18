@@ -4,15 +4,18 @@ const $$ = selector => Array.from(document.querySelectorAll(selector))
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const projects = [
   { id:'rotina', title:'Rotina de pele', type:'beleza', format:'Demonstração', img:'pele', desc:'Megalina apresenta o hidratante Flora, mostra a textura e aplica o creme no rosto.' },
-  { id:'estilo', title:'Look do dia', type:'moda', format:'Styling', img:'look', desc:'Blazer marrom com jeans, detalhes da bolsa de couro e óculos escuros.' },
+  {"id": "pour", "title": "O primeiro café", "type": "asmr", "format": "Sem fala", "img": "pour", "desc": "O café cai na xícara branca junto à janela com vista para a cidade.", "duration": "0:04"},
+  { id:'estilo', title:'Look do dia', type:'moda', format:'Estilo', img:'look', desc:'Blazer marrom com jeans, detalhes da bolsa de couro e óculos escuros.' },
+  {"id": "gloves", "title": "Luvas de inverno", "type": "asmr", "format": "Sem fala", "img": "gloves", "desc": "Um par de luvas entra na bolsa de couro. O fecho se encaixa.", "duration": "0:06"},
   { id:'pausa', title:'Pausa pro café', type:'lifestyle', format:'Minivlog', img:'cafe', desc:'Uma mesa de café ao sol e Megalina tomando um café gelado na rua.' },
+  {"id": "reset", "title": "Celular renovado", "type": "asmr", "format": "Sem fala", "img": "reset", "desc": "O celular sai da caixa, recebe uma limpeza e ganha uma capa.", "duration": "0:10"},
   { id:'aroma', title:'Antes de sair', type:'beleza', format:'Perfume', img:'perfume', desc:'Megalina mostra o frasco de perfume Ambre e borrifa a fragrância no pescoço.' },
   { id:'detalhes', title:'Meu par favorito', type:'moda', format:'Acessórios', img:'joias', desc:'Detalhes de brincos de argola dourados e de um look com blazer.' },
   { id:'diario', title:'Manhã sem pressa', type:'lifestyle', format:'Minivlog', img:'manha', desc:'Um caderno na cama, uma pausa no espelho e a saída para o café.' }
 ]
 const runwayFilm={id:'desfile/completo',title:'Megalina Fox',format:'Editorial UGC · Moda',desc:'Megalina caminha, sorri e muda de pose em oito tomadas. Vídeo sem som gerado no Google Flow.'}
 const showreel = { id:'showreel', title:'Megalina Fox', format:'Showreel', img:'retrato', desc:'Seleção de fotos de beleza, moda e lifestyle. Megalina apresenta o hidratante, monta o look de blazer, toma café e experimenta um perfume.' }
-const label = {todos:'Todos', beleza:'Beleza', moda:'Moda', lifestyle:'Lifestyle'}
+const label = {asmr:'ASMR', todos:'Todos', beleza:'Beleza', moda:'Moda', lifestyle:'Lifestyle'}
 let lenis
 function smoothSetup(){
   lenis?.destroy()
@@ -122,10 +125,10 @@ function render(type='todos',animate=false){
   if(!Object.hasOwn(label,type))type='todos'
   displayed=projects.filter(p=>type==='todos'||p.type===type)
   filters.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.filter===type)))
-  track.innerHTML=displayed.map(p=>`<button class="project" data-reel="${p.id}" aria-label="Assistir a ${p.title}, ${label[p.type]}">
+  track.innerHTML=displayed.map(p=>`<button class="project" data-reel="${p.id}" aria-label="Ver vídeo de ${p.title}, ${label[p.type]}">
     <img width="504" height="758" loading="lazy" src="assets/${p.img}.webp" alt="" draggable="false">
     <span class="small-play"><svg aria-hidden="true"><use href="#play"/></svg></span>
-    <span class="duration">0:08</span>
+    <span class="duration">${p.duration||'0:08'}</span>
     <span class="caption">${p.title}<small>${label[p.type]} · ${p.format}</small></span></button>`).join('')
   track.scrollLeft=0
   trackButtons()
@@ -146,6 +149,7 @@ filters.forEach(btn=>btn.onclick=()=>{
   render(type,true)
 })
 function moveTrack(sign){
+  if(track.children.length<2)return
   const step = track.children[1].offsetLeft-track.children[0].offsetLeft
   track.scrollBy({left:step*sign,behavior:reduced.matches?'instant':'smooth'})
 }
@@ -196,7 +200,7 @@ function playAt(i){
   const full=item===runwayFilm
   player.classList.toggle('runway-film',full)
   $('#clipCategory').textContent=full?item.format:item.format+' · '+(current+1)+' / '+playlist.length
-  $('#description').textContent=full?item.desc:item.desc+' Montagem de fotos com trilha instrumental, sem falas.'
+  $('#description').textContent=full||item.type==='asmr'?item.desc:item.desc+' Montagem de fotos com trilha instrumental, sem falas.'
   video.poster=full?'assets/desfile/1.jpg':'assets/'+item.img+'.webp'
   video.src='assets/'+item.id+'.mp4'
   video.play().catch(()=>{})
@@ -225,11 +229,36 @@ $$('[data-brief]').forEach(btn=>btn.onclick=()=>{
   brief.scrollTop=0
 })
 
+function openBriefURL(){
+  if(location.hash==='#brief'&&!brief.open){
+    if(player.open)player.close()
+    toggleMenu(false)
+    openDialog(brief)
+    brief.scrollTop=0
+  }
+}
+brief.addEventListener('close',()=>{
+  if(location.hash==='#brief')history.replaceState(null,'',location.pathname+location.search)
+})
+window.addEventListener('hashchange',openBriefURL)
+openBriefURL()
 const form=$('#request'), statusText=$('#request [role=status]'), send=$('#request button')
 for(const el of [form.elements.marca,form.elements.projeto]){
   el.addEventListener('input',()=>el.setCustomValidity(!el.value.trim()?'Preencha este campo.':''))
 }
 form.addEventListener('input',()=>{if(!send.disabled)statusText.textContent=''})
+async function notifyInbox(body){
+  const sendCopy=()=>fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',keepalive:true,
+    headers:{Accept:'application/json','Content-Type':'application/json'},body})
+  const response=await sendCopy()
+  // Only retry an explicit temporary rejection, never an ambiguous timeout.
+  if(response.status!==429&&response.status!==503)return
+  const hint=response.headers?.get('Retry-After')
+  const delay=hint ? (/^\d+$/.test(hint)?Number(hint)*1000:Date.parse(hint)-Date.now()) : 10000
+  if(!Number.isFinite(delay)||delay>120000)return
+  await new Promise(resolve=>setTimeout(resolve,Math.max(3000,delay)))
+  await sendCopy()
+}
 form.addEventListener('submit',async e=>{
   e.preventDefault()
   if(send.disabled||!form.reportValidity())return
@@ -241,14 +270,11 @@ form.addEventListener('submit',async e=>{
   const controls=[...form.elements].filter(el=>el!==send)
   controls.forEach(el=>el.disabled=true)
   try{
-    const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body})
+    const response=await fetch('/api/contact',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body})
     const result=await response.json()
     if(!response.ok||!result.ok)throw Error()
-    // The brief is already in the private inbox. Email is best-effort.
-    try{
-      fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',keepalive:true,
-        headers:{Accept:'application/json','Content-Type':'application/json'},body}).catch(()=>{})
-    }catch{}
+    // Never block a confirmed private receipt on a third-party email.
+    notifyInbox(body).catch(()=>{})
     form.reset()
     statusText.textContent='Mensagem recebida. Obrigada!'
   }catch{

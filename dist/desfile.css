@@ -78,3 +78,17 @@ body .socials a svg{width:21px;height:21px}
 #request [role=status]{margin:0;font-size:15px}
 #request button:disabled{opacity:.6}
 #request .contact-alt{font-size:14px;text-decoration:underline;text-align:center;padding:6px 0}
+
+.services .kit{display:block;width:fit-content;margin-top:1.15rem;font-size:.95rem;text-decoration:underline;text-underline-offset:.25em}
+#request .notice{font-size:.8rem;line-height:1.4;color:#605950}
+#request .trap{position:absolute;width:1px;height:1px;left:-10000px;opacity:0}
+@media(max-width:1050px){
+  .gallery-head{flex-wrap:wrap;justify-content:space-between}
+  .filters{flex:1 0 100%;order:3;flex-wrap:wrap}
+  .filters button{flex-grow:1}
+}
+@media(max-width:470px){
+  .filters{display:flex;gap:.45rem}
+  .filters button{flex:1 0 26%;padding:0 .3rem;min-height:44px}
+  .services .kit{margin-inline:auto}
+}

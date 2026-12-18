@@ -1,8 +1,8 @@
 # Megalina Fox · Portfólio UGC
 
-Portfólio UGC da Megalina Fox. A abertura reúne oito vídeos verticais do Flow. Role para mudar a cena, pause para ver os detalhes ou use “Ver vídeo completo” para conferir a montagem.
+A página abre em inglês e permite trocar para português brasileiro. O vídeo inicial reúne oito tomadas verticais do Flow. A rolagem muda a cena e a reprodução automática pausa fora da tela ou ao abrir um diálogo.
 
-Depois da abertura, a apresentação alterna entre três retratos por toque, arraste ou teclado. O portfólio tem filtros por categoria, seis vídeos verticais e um showreel. As fotos foram geradas por IA. Os vídeos dessa seção de portfólio são montagens dessas fotos com trilha instrumental original e textos em português.
+O portfólio tem nove projetos, um showreel e um mídia kit em inglês. Seis vídeos usam versões por idioma. Os três exemplos em ASMR não têm texto ou fala e compartilham o mesmo MP4 com título e descrição localizados.
 
 ## Abrir e editar
 
@@ -14,15 +14,14 @@ npm run preview
 ```
 
 A prévia local usa `http://127.0.0.1:3000`. Execute os outros comandos em um segundo terminal na pasta do projeto.
-
-- Em `dist/passarela.js`, cada entrada de `looks` define o título e os nomes e cores de três peças. As fotos transparentes em `dist/assets/passarela/` usam os nomes `N-megalina.webp`, `N-0.webp`, `N-1.webp` e `N-2.webp`, com N de 1 a 8. Para manter a transição suave, use o mesmo enquadramento de corpo inteiro. A integração com a rolagem fica em `dist/passarela.js`. O movimento e a perspectiva ficam em `dist/desfile.js` e `dist/desfile.css`. Para a animação em WebGL, abra por HTTP. Ao alterar os recortes, ajuste os contornos e os pontos de articulação em `shapes`.
-- Edite os textos, a apresentação e os serviços em `dist/index.html`.
+- Os pontos de corte em quadros a 24 fps estão em `dist/passarela.js`. Ajuste-os ao trocar `dist/assets/desfile/completo.mp4`.
+- Edite HTML e textos nas duas versões, `dist/index.html` e `dist/pt-br.html`. Use `#brief` para abrir o formulário diretamente.
 - Ajuste as cores, a tipografia e os pontos de quebra em `dist/style.css`.
 - Os projetos e seus textos alternativos estão no início de `dist/app.js`. Cada campo `id` corresponde a um MP4 e cada campo `img` a uma capa WebP em `dist/assets/`.
 - Para publicar em outra hospedagem, use o conteúdo de `dist/`. Mantenha os arquivos de licença junto das fontes e bibliotecas.
-
+- O portfólio é estático. Para o contato funcionar, publique também a função em `api/contact.js` com acesso ao armazenamento privado.
 A API /api/contact grava propostas no Vercel Blob privado megalina-briefs por 30 dias. A confirmação indica recebimento na pasta briefs. A notificação pelo FormSubmit é independente e pode demorar ou falhar.
-
+ O navegador tenta novamente uma vez diante de uma recusa temporária HTTP 429 ou 503. Uma falha ambígua não dispara outro envio. A pasta privada é o registro de recebimento.
 Assinatura em [Signatura Monoline](https://www.dafont.com/signatura-monoline-script.font).
 
 ## Usar com Codex

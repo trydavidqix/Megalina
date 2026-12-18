@@ -70,11 +70,11 @@ test('Navegação e menu móvel',t=>{
 })
 test('Filtros, abertura e fechamento de todos os vídeos',t=>{
   const {w,$,$$,click}=setup(t)
-  assert.equal($$('.project').length,6)
+  assert.equal($$('.project').length,9)
   const ids=new Set()
-  for(const type of ['beleza','moda','lifestyle']){
+  for(const type of ['beleza','moda','lifestyle','asmr']){
     click('[data-filter='+type+']')
-    assert.equal($$('.project').length,2)
+    assert.equal($$('.project').length,type==='asmr'?3:2)
     assert.equal(new URL(w.location).searchParams.get('categoria'),type)
     for(const card of $$('.project')){
       card.click()
@@ -91,17 +91,17 @@ test('Filtros, abertura e fechamento de todos os vídeos',t=>{
       assert.ok(!$('#player').open&&!$('#player video').hasAttribute('src'))
     }
   }
-  assert.equal(ids.size,6)
+  assert.equal(ids.size,9)
   click('[data-filter=todos]')
-  assert.equal($$('.project').length,6)
+  assert.equal($$('.project').length,9)
   click('.watch')
-  assert.equal($('#clipCategory').textContent,'Showreel · 1 / 7')
+  assert.equal($('#clipCategory').textContent,'Showreel · 1 / 10')
   assert.ok($('#player video').src.endsWith('/showreel.mp4'))
   assert.ok(existsSync('dist/assets/showreel.mp4'))
 })
 test('Links diretos e categoria inválida',t=>{
   assert.equal(setup(t,false,'?categoria=moda#portfolio').$$('.project').length,2)
-  assert.equal(setup(t,false,'?categoria=constructor#portfolio').$$('.project').length,6)
+  assert.equal(setup(t,false,'?categoria=constructor#portfolio').$$('.project').length,9)
 })
 test('Abertura de criadora sem vitrine',t=>{
   const {$}=setup(t)
@@ -122,11 +122,11 @@ for(const en of [true,false]){
  })
 }
 for(const en of [true,false]){
- test('Idioma dos seis vídeos e do showreel '+(en?'EN':'PT-BR'),t=>{
+ test('Idioma dos nove vídeos e do showreel '+(en?'EN':'PT-BR'),t=>{
   const {$,$$,click}=setup(t,false,'',en)
   for(const btn of [...$$('.project'),$('.watch')]){
     btn.click()
-    const file='assets/'+(en?'en/':'')+btn.dataset.reel+'.mp4'
+    const file='assets/'+(en&&!['pour','gloves','reset'].includes(btn.dataset.reel)?'en/':'')+btn.dataset.reel+'.mp4'
     assert.equal($('#player video').getAttribute('src'),file)
     assert.ok(existsSync('dist/'+file))
     click('#player [data-close]')
@@ -150,7 +150,7 @@ for(const en of [true,false]){
   brand.dispatchEvent(new w.Event('input'))
   $('[name=contato]').value='test@example.com'
   $('[name=projeto]').value='Vídeo #1 + fotos'
-  assert.equal($$('.socials a').length,4)
+  assert.equal($$('.socials a').length,8)
   assert.equal($('[href^="mailto:"]'),null)
   let sent
   w.fetch=async (url,opt)=>{sent=[url,JSON.parse(opt.body)];return {ok:false}}
@@ -173,3 +173,63 @@ for(const en of [true,false]){
   assert.equal($('#request [role=status]').textContent,en?'Message received. Thank you!':'Mensagem recebida. Obrigada!')
  })
 }
+
+for(const en of [true,false]){
+ test('Brief direto, redes e ASMR '+(en?'EN':'PT-BR'),t=>{
+   const {w,$,$$,click}=setup(t,false,'?categoria=asmr#brief',en)
+   assert.ok($('#brief').open)
+   click('#brief [data-close]')
+   assert.equal(w.location.hash,'')
+   assert.equal(w.location.search,'?categoria=asmr')
+   assert.deepEqual($$('.duration').map(e=>e.textContent),['0:04','0:06','0:10'])
+   assert.equal($('.project .caption').firstChild.textContent,en?'The first pour':'O primeiro café')
+   assert.equal($$('a[href="https://www.facebook.com/megalinafox/"]').length,2)
+   assert.equal($$('a[href="https://www.youtube.com/@MegalinaFox"]').length,2)
+   assert.equal(JSON.parse($('script[type="application/ld+json"]').textContent).mainEntity.sameAs.length,4)
+   assert.ok($('.kit')&&$('.notice'))
+ })
+}
+
+test('FormSubmit tenta de novo uma vez após recusa temporária, sem duplicar o briefing',async t=>{
+  const {w,$,click}=setup(t,false,'#brief',true)
+  $('[name=marca]').value='Example'
+  $('[name=contato]').value='test@example.com'
+  $('[name=projeto]').value='ASMR test'
+  const calls=[]
+  w.fetch=async (url,opt)=>{
+    calls.push(url)
+    assert.equal(opt.keepalive,true)
+    return {ok:calls.length!==2,status:calls.length===2?503:201,json:async()=>({ok:true})}
+  }
+  const normal=w.setTimeout.bind(w)
+  w.setTimeout=(fn,ms,...a)=>normal(fn,ms===10000?0:ms,...a)
+  click('#request button')
+  await new Promise(resolve=>setTimeout(resolve,40))
+  assert.equal(calls.length,3)
+  assert.equal(calls[0],'/api/contact')
+  assert.match(calls[1],/^https:\/\/formsubmit\.co\//)
+  assert.equal(calls[1],calls[2])
+  assert.equal($('#request [role=status]').textContent,'Message received. Thank you!')
+})
+test('API salva no Blob privado e recusa erro de armazenamento, origem externa e spam',async t=>{
+  const module={exports:{}},saved=[]
+  let offline=false
+  const put=async(...args)=>{if(offline)throw Error('offline');saved.push(args)}
+  vm.runInNewContext(readFileSync('api/contact.js','utf8'),{module,require:key=>{assert.equal(key,'@vercel/blob');return {put}},crypto:{randomUUID:()=> 'test'}})
+  const headers={host:'example.test',origin:'https://example.test','content-type':'application/json'}
+  const body={name:'Example',email:'brand@example.com',message:'ASMR',service:'Video'}
+  const run=async(req={})=>{
+    const res={status(n){this.code=n;return this},json(obj){return [this.code,obj.ok]}}
+    return module.exports({method:'POST',headers,body,...req},res)
+  }
+  assert.deepEqual(await run(),[201,true])
+  assert.equal(saved[0][2].access,'private')
+  assert.equal(saved[0][2].ttlDays,30)
+  assert.equal(JSON.parse(saved[0][1]).message,'ASMR')
+  assert.deepEqual(await run({headers:{...headers,origin:'https://other.example'}}),[403,false])
+  assert.deepEqual(await run({body:{...body,_honeypot:'test'}}),[400,false])
+  assert.deepEqual(await run({body:{...body,email:'invalid'}}),[400,false])
+  offline=true
+  assert.deepEqual(await run(),[503,false])
+  assert.equal(saved.length,1)
+})
