@@ -305,3 +305,14 @@ for(const language of ['en','pt-BR']){
   for(const field of ['subject','text','html'])assert.match(m[field],language==='en'?/Thanks for reaching out/:/Obrigada pelo contato/)
  })
 }
+test('Conta própria recebe só o aviso, inclusive com pontos e aliases Gmail',async()=>{
+ const module={},sent=[]
+ const deps={'@vercel/blob':{put:async()=>{}},'@vercel/functions':{waitUntil:()=>{}},
+  '../lib/receipt':{confirmReceipt:async()=>sent.push('receipt')},
+  '../lib/inbox':{notify:async(_,self)=>sent.push(self?'self':'brief')}}
+ vm.runInNewContext(readFileSync('api/contact.js','utf8'),{module,require:key=>deps[key],process:{env:{CONTACT_TO:'owner@gmail.com'}},console,crypto:{randomUUID:()=> 'test'}})
+ for(const email of ['owner@gmail.com','O.Wner+en@googlemail.com','visitor+pt@gmail.com']){
+  await module.exports({method:'POST',headers:{host:'example.test',origin:'https://example.test','content-type':'application/json'},body:{name:'Example',email,service:'UGC',message:'Test'}},{status(){return this},json(){}})
+ }
+ assert.deepEqual(sent,['self','self','brief','receipt'])
+})

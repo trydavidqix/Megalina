@@ -2,6 +2,13 @@ const {confirmReceipt}=require('../lib/receipt')
 const {put}=require('@vercel/blob')
 const {waitUntil}=require('@vercel/functions')
 const {notify}=require('../lib/inbox')
+function mailbox(email){
+  const [user,domain]=email.trim().toLowerCase().split('@')
+  return ['gmail.com','googlemail.com'].includes(domain)
+    ? user.split('+')[0].replace(/\./g,'')+'@gmail.com'
+    : email.trim().toLowerCase()
+}
+
 module.exports=async function contact(req,res){
   const fail=status=>res.status(status).json({ok:false})
   if(req.method!=='POST')return fail(405)
@@ -34,9 +41,11 @@ module.exports=async function contact(req,res){
   if(data.source && data.medium && data.campaign && data.language){
     console.info('MF_EVENT','received',data.source,data.medium,data.campaign,data.language)
   }
-  waitUntil(notify(data).then(route=>console.info('MF_INBOX accepted',route))
+  const owner=process.env.CONTACT_TO
+  const self=owner && mailbox(owner)===mailbox(data.email)
+  waitUntil(notify(data,self).then(route=>console.info('MF_INBOX smtp submitted',route))
     .catch(()=>console.error('MF_INBOX delivery failed')))
-  waitUntil(confirmReceipt(data).then(()=>console.info('MF_RECEIPT accepted',data.language||'en'))
+  if(!self)waitUntil(confirmReceipt(data).then(()=>console.info('MF_RECEIPT smtp submitted',data.language||'en'))
     .catch(()=>console.error('MF_RECEIPT skipped or failed')))
   return res.status(201).json({ok:true})
 }
