@@ -239,11 +239,11 @@ test('API salva no Blob privado e recusa erro de armazenamento, origem externa e
   const module={exports:{}},saved=[]
   let offline=false
   const put=async(...args)=>{if(offline)throw Error('offline');saved.push(args)}
-  const notified=[];vm.runInNewContext(readFileSync('api/contact.js','utf8'),{module,require:key=>key==='@vercel/functions'?{waitUntil:p=>p}:key==='../lib/inbox'?{notify:async data=>{notified.push(data);return 'mock'}}:{put},console,crypto:{randomUUID:()=> 'test'}})
+  const env={GMAIL_APP_PASSWORD:"mock"};const notified=[];vm.runInNewContext(readFileSync('api/contact.js','utf8'),{module,process:{env},require:key=>key==='@vercel/functions'?{waitUntil:p=>p}:key==='../lib/inbox'?{notify:async data=>{notified.push(data);return 'mock'}}:{put},console,crypto:{randomUUID:()=> 'test'}})
   const headers={host:'example.test',origin:'https://example.test','content-type':'application/json'}
   const body={name:'Example',email:'brand@example.com',message:'ASMR',service:'Video'}
   const run=async(req={})=>{
-    const res={status(n){this.code=n;return this},json(obj){return [this.code,obj.ok]}}
+    const res={status(n){this.code=n;return this},json(obj){return [this.code,obj.browserRelay?"relay":obj.ok]}}
     return module.exports({method:'POST',headers,body,...req},res)
   }
   assert.deepEqual(await run(),[201,true])
@@ -253,9 +253,11 @@ test('API salva no Blob privado e recusa erro de armazenamento, origem externa e
   assert.deepEqual(await run({headers:{...headers,origin:'https://other.example'}}),[403,false])
   assert.deepEqual(await run({body:{...body,_honeypot:'test'}}),[400,false])
   assert.deepEqual(await run({body:{...body,email:'invalid'}}),[400,false])
+  delete env.GMAIL_APP_PASSWORD
+  assert.deepEqual(await run(),[201,"relay"])
   offline=true
   assert.deepEqual(await run(),[503,false])
-  assert.equal(saved.length,1);assert.equal(notified.length,1);assert.equal(notified[0].email,body.email)
+  assert.equal(saved.length,2);assert.equal(notified.length,1);assert.equal(notified[0].email,body.email)
 })
 
 for(const en of [true,false]){
@@ -277,10 +279,4 @@ test('Servidor entrega ao Gmail com destinatário fixo e sem relay',async()=>{
  assert.equal(await module.exports.notify({email:'brand@example.com',message:'Brief'}),'gmail')
  assert.equal(messages[0].to,'example@gmail.com')
  assert.equal(messages[0].replyTo,'brand@example.com')
-})
-test('Servidor repete apenas uma rejeição temporária do relay',async()=>{
- const module={};let calls=0
- vm.runInNewContext(readFileSync('lib/inbox.js','utf8'),{module,require:()=>({}),process:{env:{}},AbortSignal,setTimeout:fn=>fn(),fetch:async()=>++calls===1?{status:503,headers:{get:()=>null}}:{ok:true,json:async()=>({success:true})}})
- assert.equal(await module.exports.notify({}),'relay')
- assert.equal(calls,2)
 })
