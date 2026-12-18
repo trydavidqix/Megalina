@@ -33,7 +33,6 @@ module.exports=async function contact(req,res){
   if(data.source && data.medium && data.campaign && data.language){
     console.info('MF_EVENT','received',data.source,data.medium,data.campaign,data.language)
   }
-  if(!process.env.GMAIL_APP_PASSWORD?.trim())return res.status(201).json({ok:true,browserRelay:true})
   waitUntil(notify(data).then(route=>console.info('MF_INBOX accepted',route))
     .catch(()=>console.error('MF_INBOX delivery failed')))
   return res.status(201).json({ok:true})

@@ -243,7 +243,7 @@ test('API salva no Blob privado e recusa erro de armazenamento, origem externa e
   const headers={host:'example.test',origin:'https://example.test','content-type':'application/json'}
   const body={name:'Example',email:'brand@example.com',message:'ASMR',service:'Video'}
   const run=async(req={})=>{
-    const res={status(n){this.code=n;return this},json(obj){return [this.code,obj.browserRelay?"relay":obj.ok]}}
+    const res={status(n){this.code=n;return this},json(obj){return [this.code,obj.ok]}}
     return module.exports({method:'POST',headers,body,...req},res)
   }
   assert.deepEqual(await run(),[201,true])
@@ -253,11 +253,9 @@ test('API salva no Blob privado e recusa erro de armazenamento, origem externa e
   assert.deepEqual(await run({headers:{...headers,origin:'https://other.example'}}),[403,false])
   assert.deepEqual(await run({body:{...body,_honeypot:'test'}}),[400,false])
   assert.deepEqual(await run({body:{...body,email:'invalid'}}),[400,false])
-  delete env.GMAIL_APP_PASSWORD
-  assert.deepEqual(await run(),[201,"relay"])
   offline=true
   assert.deepEqual(await run(),[503,false])
-  assert.equal(saved.length,2);assert.equal(notified.length,1);assert.equal(notified[0].email,body.email)
+  assert.equal(saved.length,1);assert.equal(notified.length,1);assert.equal(notified[0].email,body.email)
 })
 
 for(const en of [true,false]){

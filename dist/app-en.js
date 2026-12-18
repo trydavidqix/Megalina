@@ -253,24 +253,12 @@ for(const el of [form.elements.marca,form.elements.projeto]){
   el.addEventListener('input',()=>el.setCustomValidity(!el.value.trim()?'Please fill out this field.':''))
 }
 form.addEventListener('input',()=>{if(!send.disabled)statusText.textContent=''})
-async function notifyInbox(body){
-  const sendCopy=()=>fetch('https://formsubmit.co/ajax/35327cf546b88273f66ae6ca7cc24f75',{method:'POST',keepalive:true,
-    headers:{Accept:'application/json','Content-Type':'application/json'},body})
-  const response=await sendCopy()
-  // Only retry an explicit temporary rejection, never an ambiguous timeout.
-  if(response.status!==429&&response.status!==503)return
-  const hint=response.headers?.get('Retry-After')
-  const delay=hint ? (/^\d+$/.test(hint)?Number(hint)*1000:Date.parse(hint)-Date.now()) : 10000
-  if(!Number.isFinite(delay)||delay>120000)return
-  await new Promise(resolve=>setTimeout(resolve,Math.max(3000,delay)))
-  await sendCopy()
-}
 form.addEventListener('submit',async e=>{
   e.preventDefault()
   if(send.disabled||!form.reportValidity())return
   const data=Object.fromEntries(new FormData(form))
   const body=JSON.stringify({...window.mfCampaign,name:data.marca.trim(),email:data.contato.trim(),service:data.servico,message:data.projeto.trim(),
-    _subject:'Megalina Fox | UGC',_template:'table',_honeypot:data.website,_captcha:'false',_url:location.origin+'/'})
+    _honeypot:data.website})
   send.disabled=true
   statusText.textContent='Sending…'
   const controls=[...form.elements].filter(el=>el!==send)
@@ -279,8 +267,6 @@ form.addEventListener('submit',async e=>{
     const response=await fetch('/api/contact',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body})
     const result=await response.json()
     if(!response.ok||!result.ok)throw Error()
-    // Never block a confirmed private receipt on a third-party email.
-    if(result.browserRelay)notifyInbox(body).catch(()=>{})
     form.reset()
     statusText.textContent='Message received. Thank you!'
   }catch{
